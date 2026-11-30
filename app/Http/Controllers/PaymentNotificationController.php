@@ -16,7 +16,7 @@ class PaymentNotificationController extends Controller
             config('midtrans.server_key')
         );
 
-        if ($signature !== $request->signature_key) {
+        if (! hash_equals($signature, (string) $request->signature_key)) {
             return response()->json(['message' => 'Invalid signature'], 403);
         }
 
@@ -27,7 +27,17 @@ class PaymentNotificationController extends Controller
             default => 'failed',
         };
 
-        Payment::where('order_code', $request->order_id)->update([
+        $payment = Payment::where('order_code', $request->order_id)->first();
+
+        if (! $payment) {
+            return response()->json(['message' => 'Payment not found'], 404);
+        }
+
+        if ($payment->status === 'paid') {
+            return response()->json(['message' => 'Already paid']);
+        }
+
+        $payment->update([
             'status' => $status,
             'method' => $request->payment_type,
             'transaction_id' => $request->transaction_id,
