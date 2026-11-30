@@ -14,7 +14,7 @@
 
     <ul class="list-group mb-3">
         <li class="list-group-item">Metode: {{ $order->delivery_method === 'pickup' ? 'Ambil di toko' : 'Diantar' }}</li>
-        <li class="list-group-item">Jadwal: {{ $order->scheduled_at }}</li>
+        <li class="list-group-item">Jadwal: {{ $order->schedule_at }}</li>
         <li class="list-group-item">Alamat: {{ $order->address ?? '-' }}</li>
         <li class="list-group-item">Catatan: {{ $order->notes ?? '-' }}</li>
     </ul>

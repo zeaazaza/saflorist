@@ -16,7 +16,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'delivery_method' => 'required|in:pickup,delivery',
-            'scheduled_at'    => 'required|date|after:now',
+            'schedule_at'     => 'required|date|after:now',
             'address'         => 'required_if:delivery_method,delivery|nullable|string|max:500',
             'notes'           => 'nullable|string|max:500',
         ]);

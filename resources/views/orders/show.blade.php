@@ -26,7 +26,7 @@
     </ul>
 
     @if ($order->reference_image)
-        <img src="{{ asset('storage/'.$order->reference_image) }}" class="img-fluid rounded mb-3" style="max-height:250px" alt="Referensi">
+        <img src="{{ asset('storage/' . $order->reference_image) }}" alt="Referensi" class="img-fluid mb-3" style="max-width: 300px;">
     @endif
 
     <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">Kembali</a>

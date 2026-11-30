@@ -32,8 +32,8 @@
 
         <div class="mb-3">
             <label class="form-label">Jadwal</label>
-            <input type="datetime-local" name="scheduled_at" class="form-control"
-                   value="{{ old('scheduled_at') }}" required>
+            <input type="datetime-local" name="schedule_at" class="form-control"
+                   value="{{ old('schedule_at') }}" required>
         </div>
 
         <div class="mb-3" id="address-box">
