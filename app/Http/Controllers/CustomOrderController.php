@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 
 class CustomOrderController extends Controller
 {
-    // Tampilkan form request custom
+    // tampilkan form request custom
     public function create()
     {
-        // Kelompokkan pilihan berdasarkan type: flower, color, size, dst.
+        // kelompokka pilihan berdasarkan type: flower, color, size, dst.
         $options = CustomOption::where('is_active', true)
             ->get()
             ->groupBy('type');
@@ -19,7 +19,7 @@ class CustomOrderController extends Controller
         return view('custom.create', compact('options'));
     }
 
-    // Simpan pesanan custom
+    // simpan pesanan custom
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -45,8 +45,14 @@ class CustomOrderController extends Controller
         // user_id diisi setelah login Anggota 1 jadi
         $data['user_id'] = auth()->id();
 
-       $order = CustomOrder::create($data);
+        $order = CustomOrder::create($data);
 
-        return redirect()->route('checkout.show', $order);
+        return redirect()->route('orders.show', $order);
+    }
+
+    // tampilkan detail pesanan
+    public function show(CustomOrder $order)
+    {
+        return view('orders.show', compact('order'));
     }
 }
