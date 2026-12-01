@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\StockMovement;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -10,7 +11,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class StockMovementsExport implements FromCollection, WithHeadings, WithMapping
 {
     // 1. Data: mutasi terbaru di atas, relasi dimuat sekalian (with)
-    public function collection()
+    public function collection(): Collection
     {
         return StockMovement::with(['material', 'user'])
             ->latest()
