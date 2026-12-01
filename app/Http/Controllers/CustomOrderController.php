@@ -14,7 +14,7 @@ class CustomOrderController extends Controller
         // kelompokka pilihan berdasarkan type: flower, color, size, dst.
         $options = CustomOption::where('is_active', true)
             ->get()
-            ->groupBy('type');
+            ->groupBy('group');
 
         return view('custom.create', compact('options'));
     }

@@ -19,7 +19,7 @@
     <form action="{{ route('custom.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
-        @foreach (['flower_type' => 'flower', 'color' => 'color', 'size' => 'size', 'paper' => 'paper', 'ribbon' => 'ribbon'] as $field => $type)
+        @foreach (['flower_group' => 'flower', 'color' => 'color', 'size' => 'size', 'paper' => 'paper', 'ribbon' => 'ribbon'] as $field => $type)
             <div class="mb-3">
                 <label class="form-label text-capitalize">{{ str_replace('_', ' ', $field) }}</label>
                 <select name="{{ $field }}" class="form-select">
@@ -38,7 +38,7 @@
             <label class="form-label">Tambahan</label>
             @foreach ($options['extra'] ?? [] as $opt)
                 <div class="form-check">
-                    <input class="form-check-input extra-check" type="checkbox" name="extras[]" value="{{ $opt->name }}" data-price="{{ $opt->extra_price }}">
+                    <input class="form-check-input extra-check" group="checkbox" name="extras[]" value="{{ $opt->name }}" data-price="{{ $opt->extra_price }}">
                     <label class="form-check-label">{{ $opt->name }}</label>
                 </div>
             @endforeach
@@ -51,7 +51,7 @@
 
         <div class="mb-3">
             <label class="form-label">Gambar Referensi</label>
-            <input type="file" name="reference_image" id="reference_image" class="form-control" accept="image/*">
+            <input group="file" name="reference_image" id="reference_image" class="form-control" accept="image/*">
             <img id="preview" class="img-fluid rounded mt-2 d-none" style="max-height:200px" alt="Preview">
             @error('reference_image') <small class="text-danger">{{ $message }}</small> @enderror
         </div>

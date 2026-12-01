@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="container py-4">
-    <h1>Checkout Pesanan #{{ $order->id }}</h1>
+    <h1>Checkout Pesanan {{ $order->code }}</h1>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -24,9 +24,9 @@
 
         <div class="mb-3">
             <label class="form-label">Metode</label>
-            <select name="delivery_method" id="method" class="form-select" required>
-                <option value="pickup" @selected(old('delivery_method') == 'pickup')>Ambil di toko</option>
-                <option value="delivery" @selected(old('delivery_method') == 'delivery')>Diantar</option>
+            <select name="fulfillment" id="method" class="form-select" required>
+                <option value="ambil" @selected(old('fulfillment') == 'ambil')>Ambil di toko</option>
+                <option value="antar" @selected(old('fulfillment') == 'antar')>Diantar</option>
             </select>
         </div>
 
@@ -54,7 +54,7 @@
     const method = document.getElementById('method');
     const box = document.getElementById('address-box');
     function toggleAddress() {
-        box.style.display = method.value === 'delivery' ? 'block' : 'none';
+        box.style.display = method.value === 'antar' ? 'block' : 'none';
     }
     method.addEventListener('change', toggleAddress);
     toggleAddress();
