@@ -2,7 +2,7 @@
 @section('title', 'Profil')
 @section('content')
 <div class="card-saf">
-    <h3 class="mb-4">Profil</h3>
+    <h3 class="mb-4">Profil Saya</h3>
 
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -24,7 +24,7 @@
             <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" required>
         </div>
         <div class="mb-3">
-            <label class="form-label">No. HP</label>
+            <label class="form-label">Nomor HP</label>
             <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone ?? '') }}">
         </div>
         <button class="btn btn-saf">Simpan</button>

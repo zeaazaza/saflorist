@@ -43,8 +43,8 @@
                 <img src="{{ asset('images/logo-saflorist.png') }}" class="brand-img" alt="Saflorist" onerror="this.style.display='none'"> Saflorist
             </a>
             <div class="d-flex gap-2">
-                <a href="{{ route('custom.create') }}" class="btn btn-outline-saf btn-sm">Custom</a>
-                <a href="{{ route('orders.index') }}" class="btn btn-outline-saf btn-sm">Riwayat</a>
+                <a href="{{ route('custom.create') }}" class="btn btn-outline-saf btn-sm">Pesan Custom</a>
+                <a href="{{ route('orders.index') }}" class="btn btn-outline-saf btn-sm">Riwayat Pesanan</a>
                 <a href="{{ route('profile.show') }}" class="btn btn-outline-saf btn-sm">Profil</a>
             </div>
         </div>

@@ -4,7 +4,7 @@
 <div class="card-saf">
     <div class="alert alert-success">
         <h4 class="alert-heading">Pesanan {{ $order->code }} berhasil dibuat</h4>
-        <p class="mb-0">Pesananmu sedang menunggu konfirmasi dan penetapan harga dari admin.</p>
+        <p class="mb-0">Pesananmu menunggu konfirmasi dan penetapan harga dari admin.</p>
     </div>
 
     <ul class="list-group mb-3">
