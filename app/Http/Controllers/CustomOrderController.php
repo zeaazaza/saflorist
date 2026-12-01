@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomOption;
-use App\Models\CustomOrder;
+use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CustomOrderController extends Controller
 {
-    // tampilkan form request custom
     public function create()
     {
-        // kelompokka pilihan berdasarkan type: flower, color, size, dst.
         $options = CustomOption::where('is_active', true)
             ->get()
             ->groupBy('group');
@@ -19,7 +19,6 @@ class CustomOrderController extends Controller
         return view('custom.create', compact('options'));
     }
 
-    // simpan pesanan custom
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -29,30 +28,42 @@ class CustomOrderController extends Controller
             'paper'           => 'nullable|string|max:255',
             'ribbon'          => 'nullable|string|max:255',
             'extras'          => 'nullable|array',
-            'greeting_card'   => 'nullable|string',
+            'greeting_card'   => 'nullable|string|max:500',
             'reference_image' => 'nullable|image|max:2048',
         ]);
 
-        // Array pilihan tambahan disimpan sebagai teks dipisah koma
-        $data['extras'] = isset($data['extras']) ? implode(', ', $data['extras']) : null;
+        $image = $request->hasFile('reference_image')
+            ? $request->file('reference_image')->store('references', 'public')
+            : null;
 
-        // Simpan gambar referensi kalau ada
-        if ($request->hasFile('reference_image')) {
-            $data['reference_image'] = $request->file('reference_image')
-                ->store('references', 'public');
-        }
+        $order = DB::transaction(function () use ($data, $image) {
+            $order = Order::create([
+                'code'            => 'SF-' . strtoupper(Str::random(8)),
+                'user_id'         => auth()->id(),
+                'order_type'      => 'custom',
+                'price_confirmed' => false,
+                'card_message'    => $data['greeting_card'] ?? null,
+            ]);
 
-        // user_id diisi setelah login Anggota 1 jadi
-        $data['user_id'] = auth()->id();
+            $order->customRequest()->create([
+                'flower_type'     => $data['flower_type'],
+                'color'           => $data['color'],
+                'size'            => $data['size'],
+                'paper'           => $data['paper'] ?? null,
+                'ribbon'          => $data['ribbon'] ?? null,
+                'extras'          => $data['extras'] ?? [],
+                'reference_image' => $image,
+            ]);
 
-        $order = CustomOrder::create($data);
+            return $order;
+        });
 
-        return redirect()->route('orders.show', $order);
+        return redirect()->route('checkout.show', $order);
     }
 
-    // tampilkan detail pesanan
-    public function show(CustomOrder $order)
+    public function show(Order $order)
     {
+        $order->load('customRequest');
         return view('orders.show', compact('order'));
     }
 }
