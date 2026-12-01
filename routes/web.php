@@ -13,11 +13,16 @@ use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PackageController;
 
+#anggota 3
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\TrackingController;
+
 #anggota 4
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\StockMovementController;
 
+#anggota 2: halaman awal (pengunjung ke daftar, yang sudah login ke paket)
 Route::get('/', function () {
     if (Auth::check()) {
         return Auth::user()->role === 'admin'
@@ -25,6 +30,11 @@ Route::get('/', function () {
             : redirect()->route('packages.index');
     }
     return redirect()->route('login');
+});
+
+#anggota 2: tujuan setelah login (dipakai AuthController)
+Route::get('/beranda', function () {
+    return redirect()->route('packages.index');
 })->name('home');
 
 #anggota 1: login dan register (hanya untuk yang belum login)
@@ -51,11 +61,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout/{order}', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/checkout/{order}/success', [CheckoutController::class, 'success'])->name('checkout.success');
 
-    Route::get('/orders', [OrderHistoryController::class, 'index'])->name('orders.index');
+    Route::get('/orders', [OrderHistoryController::class, 'index'])->name('history.index');
     Route::get('/orders/{order}', [CustomOrderController::class, 'show'])->name('orders.show');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
+
+#anggota 2: paket contoh (publik)
+Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
+Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
 
 #anggota 4: stok bahan, mutasi stok, dashboard, ekspor (wajib admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -70,8 +84,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('stock', [StockMovementController::class, 'store'])->name('stock.store');
     Route::get('stock/export', [StockMovementController::class, 'export'])->name('stock.export');
     Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
-});
+}); 
 
-#anggota 2: paket contoh (publik)
-Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
-Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
+#anggota 3: kode pesanan, tracking, admin pesanan
+require __DIR__ . '/orders.php';
