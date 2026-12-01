@@ -30,9 +30,6 @@ Route::get('/', function () {
             : redirect()->route('packages.index');
     }
     return redirect()->route('login');
-    return auth()->check()
-        ? redirect()->route('packages.index')
-        : redirect()->route('register');
 });
 
 #anggota 2: tujuan setelah login (dipakai AuthController)
@@ -70,14 +67,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
-#anggota 4: stok bahan, mutasi stok, dashboard, ekspor (wajib admin)
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 #anggota 2: paket contoh (publik)
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
 
-#anggota 4: stok bahan, mutasi stok, dashboard, ekspor
-Route::prefix('admin')->name('admin.')->group(function () {
+#anggota 4: stok bahan, mutasi stok, dashboard, ekspor (wajib admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('materials/export', [MaterialController::class, 'export'])->name('materials.export');
