@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CustomOrder;
+use App\Models\Order;
 
 class OrderHistoryController extends Controller
 {
     public function index()
     {
-        $orders = CustomOrder::where('user_id', auth()->id())
+        $orders = Order::with('customRequest')
+            ->where('user_id', auth()->id())
             ->latest()
             ->get();
 

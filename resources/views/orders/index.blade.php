@@ -12,7 +12,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th>#</th>
+                <th>Kode</th>
                 <th>Bunga</th>
                 <th>Status</th>
                 <th>Jadwal</th>
@@ -23,13 +23,13 @@
         <tbody>
         @forelse ($orders as $order)
             <tr>
-                <td>{{ $order->id }}</td>
-                <td>{{ $order->flower_type }}</td>
+                <td>{{ $order->code }}</td>
+                <td>{{ $order->customRequest->flower_type ?? '-' }}</td>
                 <td>{{ $order->status }}</td>
                 <td>{{ $order->schedule_at ?? '-' }}</td>
                 <td>
-                    {{ $order->final_price
-                        ? 'Rp '.number_format($order->final_price, 0, ',', '.')
+                    {{ $order->price_confirmed
+                        ? 'Rp '.number_format($order->total, 0, ',', '.')
                         : 'Menunggu admin' }}
                 </td>
                 <td>
