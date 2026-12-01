@@ -12,6 +12,10 @@ use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PackageController;
 
+#angggota 3
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\TrackingController;
+
 #anggota 4
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MaterialController;
@@ -84,4 +88,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
 
-// hihus
+require __DIR__.'/orders.php';
