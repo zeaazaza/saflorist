@@ -69,7 +69,7 @@ class OrderService
 
     private static function wa(string $number, string $text): string
     {
-        return 'https://wa.me/' . self::phone($number) . '?text=' . rawurlencode($text);
+        return 'https://wa.me/6287822707628' . self::phone($number) . '?text=' . rawurlencode($text);
     }
 
     // Pelanggan -> toko

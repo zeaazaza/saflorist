@@ -15,18 +15,18 @@ class CustomOptionSeeder extends Seeder
     {
 {
     $options = [
-        ['type' => 'flower', 'name' => 'Mawar',        'extra_price' => 0],
-        ['type' => 'flower', 'name' => 'Lily',         'extra_price' => 10000],
-        ['type' => 'flower', 'name' => 'Baby Breath',  'extra_price' => 5000],
-        ['type' => 'color',  'name' => 'Merah',        'extra_price' => 0],
-        ['type' => 'color',  'name' => 'Pink',         'extra_price' => 0],
-        ['type' => 'color',  'name' => 'Putih',        'extra_price' => 0],
-        ['type' => 'size',   'name' => 'Small',        'extra_price' => 0],
-        ['type' => 'size',   'name' => 'Medium',       'extra_price' => 25000],
-        ['type' => 'size',   'name' => 'Large',        'extra_price' => 50000],
-        ['type' => 'paper',  'name' => 'Kertas Kraft', 'extra_price' => 0],
-        ['type' => 'ribbon', 'name' => 'Pita Satin',   'extra_price' => 5000],
-        ['type' => 'extra',  'name' => 'Kartu Ucapan', 'extra_price' => 3000],
+        ['group' => 'flower', 'name' => 'Mawar',        'extra_price' => 0],
+        ['group' => 'flower', 'name' => 'Lily',         'extra_price' => 10000],
+        ['group' => 'flower', 'name' => 'Baby Breath',  'extra_price' => 5000],
+        ['group' => 'color',  'name' => 'Merah',        'extra_price' => 0],
+        ['group' => 'color',  'name' => 'Pink',         'extra_price' => 0],
+        ['group' => 'color',  'name' => 'Putih',        'extra_price' => 0],
+        ['group' => 'size',   'name' => 'Small',        'extra_price' => 0],
+        ['group' => 'size',   'name' => 'Medium',       'extra_price' => 25000],
+        ['group' => 'size',   'name' => 'Large',        'extra_price' => 50000],
+        ['group' => 'paper',  'name' => 'Kertas Kraft', 'extra_price' => 0],
+        ['group' => 'ribbon', 'name' => 'Pita Satin',   'extra_price' => 5000],
+        ['group' => 'extra',  'name' => 'Kartu Ucapan', 'extra_price' => 3000],
     ];
 
     foreach ($options as $option) {
