@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Profil</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
-    <h1>Profil</h1>
+@extends('layouts.customer')
+@section('title', 'Profil')
+@section('content')
+<div class="card-saf">
+    <h3 class="mb-4">Profil</h3>
 
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -32,8 +27,7 @@
             <label class="form-label">No. HP</label>
             <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone ?? '') }}">
         </div>
-        <button class="btn btn-primary">Simpan</button>
+        <button class="btn btn-saf">Simpan</button>
     </form>
 </div>
-</body>
-</html>
+@endsection
