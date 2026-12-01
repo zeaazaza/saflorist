@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Detail Pesanan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
-    <h1>Detail Pesanan {{ $order->code }}</h1>
+@extends('layouts.customer')
+@section('title', 'Detail Pesanan')
+@section('content')
+<div class="card-saf">
+    <h3 class="mb-4">Detail Pesanan {{ $order->code }}</h3>
 
     @php $req = $order->customRequest; @endphp
 
@@ -36,7 +31,6 @@
              class="img-fluid mb-3" style="max-width: 300px;">
     @endif
 
-    <a href="{{ url()->previous() }}" class="btn btn-outline-secondary">Kembali</a>
+    <a href="{{ route('orders.index') }}" class="btn btn-outline-saf">Kembali</a>
 </div>
-</body>
-</html>
+@endsection

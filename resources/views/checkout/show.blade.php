@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Checkout</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
-    <h1>Checkout Pesanan {{ $order->code }}</h1>
+@extends('layouts.customer')
+@section('title', 'Checkout')
+@section('content')
+<div class="card-saf">
+    <h3 class="mb-4">Checkout Pesanan {{ $order->code }}</h3>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -46,7 +41,7 @@
             <textarea name="notes" class="form-control" rows="2">{{ old('notes') }}</textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">Konfirmasi Pesanan</button>
+        <button type="submit" class="btn btn-saf">Konfirmasi Pesanan</button>
     </form>
 </div>
 
@@ -59,5 +54,4 @@
     method.addEventListener('change', toggleAddress);
     toggleAddress();
 </script>
-</body>
-</html>
+@endsection

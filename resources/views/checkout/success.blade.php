@@ -1,12 +1,7 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Pesanan Berhasil</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
+@extends('layouts.customer')
+@section('title', 'Pesanan Berhasil')
+@section('content')
+<div class="card-saf">
     <div class="alert alert-success">
         <h4 class="alert-heading">Pesanan {{ $order->code }} berhasil dibuat</h4>
         <p class="mb-0">Pesananmu sedang menunggu konfirmasi dan penetapan harga dari admin.</p>
@@ -19,7 +14,6 @@
         <li class="list-group-item">Catatan: {{ $order->notes ?? '-' }}</li>
     </ul>
 
-    <a href="{{ route('orders.show', $order) }}" class="btn btn-primary">Lihat Detail Pesanan</a>
+    <a href="{{ route('orders.show', $order) }}" class="btn btn-saf">Lihat Detail Pesanan</a>
 </div>
-</body>
-</html>
+@endsection
