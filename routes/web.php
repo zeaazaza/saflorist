@@ -84,7 +84,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('stock', [StockMovementController::class, 'store'])->name('stock.store');
     Route::get('stock/export', [StockMovementController::class, 'export'])->name('stock.export');
     Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
-}); 
+});
 
 #anggota 3: kode pesanan, tracking, admin pesanan
-require __DIR__ . '/orders.php';
+require __DIR__.'/orders.php';
