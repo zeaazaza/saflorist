@@ -14,10 +14,13 @@ class TesBayarController extends Controller
         Config::$isSanitized = true;
         Config::$is3ds = true;
 
+        $orderId = 'TEST-' . time();
+        $amount = 145000;
+
         $params = [
             'transaction_details' => [
-                'order_id' => 'TEST-' . time(),
-                'gross_amount' => 145000,
+                'order_id' => $orderId,
+                'gross_amount' => $amount,
             ],
             'customer_details' => [
                 'first_name' => 'Budi',
@@ -27,6 +30,10 @@ class TesBayarController extends Controller
 
         $snapToken = Snap::getSnapToken($params);
 
-        return view('tes_bayar', ['snapToken' => $snapToken]);
+        return view('tes_bayar', [
+            'snapToken' => $snapToken,
+            'orderId' => $orderId,
+            'amount' => $amount,
+        ]);
     }
 }

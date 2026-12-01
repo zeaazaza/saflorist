@@ -1,46 +1,53 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Riwayat Pesanan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-<div class="container py-4">
-    <h1>Riwayat Pesanan</h1>
+@extends('layouts.customer')
+@section('title', 'Riwayat Pesanan')
+@section('content')
+@php
+    $statusLabel = [
+        'pending' => 'Menunggu',
+        'waiting_confirmation' => 'Menunggu Konfirmasi',
+        'confirmed' => 'Dikonfirmasi',
+        'processing' => 'Diproses',
+        'ready' => 'Siap',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+    ];
+@endphp
+<div class="card-saf">
+    <h3 class="mb-4">Riwayat Pesanan</h3>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Kode</th>
-                <th>Bunga</th>
-                <th>Status</th>
-                <th>Jadwal</th>
-                <th>Harga</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        @forelse ($orders as $order)
-            <tr>
-                <td>{{ $order->code }}</td>
-                <td>{{ $order->customRequest->flower_type ?? '-' }}</td>
-                <td>{{ $order->status }}</td>
-                <td>{{ $order->schedule_at ?? '-' }}</td>
-                <td>
-                    {{ $order->price_confirmed
-                        ? 'Rp '.number_format($order->total, 0, ',', '.')
-                        : 'Menunggu admin' }}
-                </td>
-                <td>
-                    <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-primary">Detail</a>
-                </td>
-            </tr>
-        @empty
-            <tr><td colspan="6">Belum ada pesanan.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Bunga</th>
+                    <th>Status</th>
+                    <th>Jadwal</th>
+                    <th>Harga</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse ($orders as $order)
+                <tr>
+                    <td>{{ $order->code }}</td>
+                    <td>{{ $order->customRequest->flower_type ?? '-' }}</td>
+                    <td>{{ $statusLabel[$order->status] ?? $order->status }}</td>
+                    <td>{{ $order->schedule_at ?? '-' }}</td>
+                    <td>
+                        {{ $order->price_confirmed
+                            ? 'Rp '.number_format($order->total, 0, ',', '.')
+                            : 'Menunggu admin' }}
+                    </td>
+                    <td>
+                        <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-saf">Detail</a>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="6">Belum ada pesanan.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
-</body>
-</html>
+@endsection
