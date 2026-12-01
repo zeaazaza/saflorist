@@ -41,6 +41,6 @@
              class="img-fluid mb-3" style="max-width: 300px;">
     @endif
 
-    <a href="{{ route('orders.index') }}" class="btn btn-outline-saf">Kembali</a>
+    <a href="{{ route('history.index') }}" class="btn btn-outline-saf">Kembali</a>
 </div>
 @endsection
