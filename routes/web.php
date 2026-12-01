@@ -11,6 +11,10 @@ use App\Http\Controllers\CheckoutController;
 #anggota 2: riwayat dan profile
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
+
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MaterialController;
+use App\Http\Controllers\Admin\StockMovementController;
 #anggota 2: paket contoh
 use App\Http\Controllers\PackageController;
 
@@ -36,7 +40,26 @@ Route::get('/orders', [OrderHistoryController::class, 'index'])->name('orders.in
 Route::get('/orders/{order}', [CustomOrderController::class, 'show'])->name('orders.show');
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+feature/route-admin-stok
+Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+
+#anggota 4: stok bahan, mutasi stok, dashboard, ekspor
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('materials/export', [MaterialController::class, 'export'])->name('materials.export');
+    Route::get('materials/export-pdf', [MaterialController::class, 'exportPdf'])->name('materials.export-pdf');
+    Route::resource('materials', MaterialController::class)->except('show');
+
+    Route::get('stock', [StockMovementController::class, 'index'])->name('stock.index');
+    Route::get('stock/create', [StockMovementController::class, 'create'])->name('stock.create');
+    Route::post('stock', [StockMovementController::class, 'store'])->name('stock.store');
+    Route::get('stock/export', [StockMovementController::class, 'export'])->name('stock.export');
+    Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
+});
 
 #anggota2: paket contoh
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
+ main
