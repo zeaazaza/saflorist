@@ -1,17 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TesBayarController;
 use App\Http\Controllers\PaymentNotificationController;
 
-#anggota 2: custom
+#anggota 2
 use App\Http\Controllers\CustomOrderController;
-#anggota 2: checkout
 use App\Http\Controllers\CheckoutController;
-#anggota 2: riwayat dan profile
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
-#anggota 2: paket contoh
 use App\Http\Controllers\PackageController;
 
 #anggota 4
@@ -23,11 +21,21 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+#anggota 1: login dan register
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1');
+
+    Route::get('/daftar', [AuthController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/daftar', [AuthController::class, 'register']);
+});
+
 #anggota 5: pembayaran
 Route::get('/tes-bayar', [TesBayarController::class, 'index']);
 Route::post('/payment/notification', [PaymentNotificationController::class, 'handle']);
 
-#anggota 2: request custom, checkout, riwayat, profil (wajib login karena orders.user_id wajib)
+#anggota 2: request custom, checkout, riwayat, profil
+Route::middleware('auth')->group(function () {
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
 
@@ -39,6 +47,7 @@ Route::post('/payment/notification', [PaymentNotificationController::class, 'han
     Route::get('/orders/{order}', [CustomOrderController::class, 'show'])->name('orders.show');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 
 #anggota 4: stok bahan, mutasi stok, dashboard, ekspor
 Route::prefix('admin')->name('admin.')->group(function () {
