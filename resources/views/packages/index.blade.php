@@ -9,6 +9,21 @@
 <div class="container py-4">
     <h1>Paket Contoh Buket</h1>
 
+    <div class="mb-3">
+        <a href="{{ route('custom.create') }}" class="btn btn-outline-primary">Buat Custom</a>
+        <a href="{{ route('orders.index') }}" class="btn btn-outline-primary">Riwayat Pesanan</a>
+        <a href="{{ route('profile.show') }}" class="btn btn-outline-primary">Profil</a>
+
+        @auth
+            <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-outline-danger">Keluar</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}" class="btn btn-outline-success">Masuk</a>
+        @endauth
+    </div>
+
     <div class="row">
     @forelse ($packages as $package)
         <div class="col-md-4 mb-3">

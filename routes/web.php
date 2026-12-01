@@ -18,10 +18,10 @@ use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\StockMovementController;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return redirect()->route('packages.index');
+})->name('home');
 
-#anggota 1: login dan register
+#anggota 1: login dan register (hanya untuk yang belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:8,1');
@@ -34,8 +34,10 @@ Route::middleware('guest')->group(function () {
 Route::get('/tes-bayar', [TesBayarController::class, 'index']);
 Route::post('/payment/notification', [PaymentNotificationController::class, 'handle']);
 
-#anggota 2: request custom, checkout, riwayat, profil
+#anggota 2: logout, request custom, checkout, riwayat, profil (wajib login)
 Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
 
@@ -64,6 +66,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
 });
 
-#anggota 2: paket contoh
+#anggota 2: paket contoh (publik)
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
