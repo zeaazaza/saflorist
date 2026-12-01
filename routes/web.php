@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TesBayarController;
@@ -18,7 +19,12 @@ use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\StockMovementController;
 
 Route::get('/', function () {
-    return redirect()->route('packages.index');
+    if (Auth::check()) {
+        return Auth::user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('packages.index');
+    }
+    return redirect()->route('login');
 })->name('home');
 
 #anggota 1: login dan register (hanya untuk yang belum login)
@@ -51,8 +57,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
-#anggota 4: stok bahan, mutasi stok, dashboard, ekspor
-Route::prefix('admin')->name('admin.')->group(function () {
+#anggota 4: stok bahan, mutasi stok, dashboard, ekspor (wajib admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('materials/export', [MaterialController::class, 'export'])->name('materials.export');
