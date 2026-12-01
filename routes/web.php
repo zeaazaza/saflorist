@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TesBayarController;
@@ -23,6 +24,12 @@ use App\Http\Controllers\Admin\StockMovementController;
 
 #anggota 2: halaman awal (pengunjung ke daftar, yang sudah login ke paket)
 Route::get('/', function () {
+    if (Auth::check()) {
+        return Auth::user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('packages.index');
+    }
+    return redirect()->route('login');
     return auth()->check()
         ? redirect()->route('packages.index')
         : redirect()->route('register');
@@ -63,6 +70,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
+#anggota 4: stok bahan, mutasi stok, dashboard, ekspor (wajib admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 #anggota 2: paket contoh (publik)
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
