@@ -83,3 +83,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 #anggota 2: paket contoh (publik)
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
+
+// hihus

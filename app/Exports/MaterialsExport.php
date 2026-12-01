@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Material;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -10,7 +11,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 class MaterialsExport implements FromCollection, WithHeadings, WithMapping
 {
     // 1. Data apa yang diekspor
-    public function collection()
+    public function collection(): Collection
     {
         return Material::orderBy('name')->get();
     }
