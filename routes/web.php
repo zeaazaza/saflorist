@@ -12,13 +12,6 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
 
-#anggota 2: custom
-use App\Http\Controllers\CustomOrderController;
-#anggota 2: checkout
-use App\Http\Controllers\CheckoutController;
-#anggota 2: riwayat dan profile
-use App\Http\Controllers\OrderHistoryController;
-use App\Http\Controllers\ProfileController;
 
 Route::get('/', function () {
     return view('welcome');
