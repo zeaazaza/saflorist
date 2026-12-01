@@ -40,8 +40,6 @@ Route::get('/orders', [OrderHistoryController::class, 'index'])->name('orders.in
 Route::get('/orders/{order}', [CustomOrderController::class, 'show'])->name('orders.show');
 Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
 Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-feature/route-admin-stok
-Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
 
 #anggota 4: stok bahan, mutasi stok, dashboard, ekspor
@@ -62,4 +60,3 @@ Route::prefix('admin')->name('admin.')->group(function () {
 #anggota2: paket contoh
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
- main
