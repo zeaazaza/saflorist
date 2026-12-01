@@ -1,6 +1,17 @@
 @extends('layouts.customer')
 @section('title', 'Riwayat Pesanan')
 @section('content')
+@php
+    $statusLabel = [
+        'pending' => 'Menunggu',
+        'waiting_confirmation' => 'Menunggu Konfirmasi',
+        'confirmed' => 'Dikonfirmasi',
+        'processing' => 'Diproses',
+        'ready' => 'Siap',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+    ];
+@endphp
 <div class="card-saf">
     <h3 class="mb-4">Riwayat Pesanan</h3>
 
@@ -21,7 +32,7 @@
                 <tr>
                     <td>{{ $order->code }}</td>
                     <td>{{ $order->customRequest->flower_type ?? '-' }}</td>
-                    <td>{{ $order->status }}</td>
+                    <td>{{ $statusLabel[$order->status] ?? $order->status }}</td>
                     <td>{{ $order->schedule_at ?? '-' }}</td>
                     <td>
                         {{ $order->price_confirmed

@@ -1,5 +1,5 @@
 @extends('layouts.customer')
-@section('title', 'Checkout')
+@section('title', 'Pembayaran dan Pengambilan')
 @section('content')
 <div class="card-saf">
     <h3 class="mb-4">Checkout Pesanan {{ $order->code }}</h3>
@@ -18,7 +18,7 @@
         @csrf
 
         <div class="mb-3">
-            <label class="form-label">Metode</label>
+            <label class="form-label">Metode Pengambilan</label>
             <select name="fulfillment" id="method" class="form-select" required>
                 <option value="ambil" @selected(old('fulfillment') == 'ambil')>Ambil di toko</option>
                 <option value="antar" @selected(old('fulfillment') == 'antar')>Diantar</option>
@@ -32,7 +32,7 @@
         </div>
 
         <div class="mb-3" id="address-box">
-            <label class="form-label">Alamat pengiriman</label>
+            <label class="form-label">Alamat Pengiriman</label>
             <textarea name="address" class="form-control" rows="3">{{ old('address') }}</textarea>
         </div>
 
