@@ -194,18 +194,18 @@
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-saf mb-4">
-        <div class="container">
-            <a class="navbar-brand brand fw-bold" href="/">
-                <img src="{{ asset('images/logo-saflorist.png') }}" class="brand-img" alt="Saflorist" onerror="this.style.display='none'"> Saflorist
-            </a>
-            <div class="d-flex gap-2">
-                <a href="{{ route('custom.create') }}" class="btn btn-outline-saf btn-sm">Pesan Custom</a>
-                <a href="{{ route('orders.index') }}" class="btn btn-outline-saf btn-sm">Riwayat Pesanan</a>
-                <a href="{{ route('profile.show') }}" class="btn btn-outline-saf btn-sm">Profil</a>
-            </div>
-        </div>
-    </nav>
+    <nav class="d-flex flex-wrap gap-2">
+  <a href="{{ url('/paket') }}"   class="nav-btn {{ request()->is('paket*') ? 'active' : '' }}">Paket</a>
+  <a href="{{ url('/catalog') }}" class="nav-btn {{ request()->is('catalog*') ? 'active' : '' }}">Katalog</a>
+  <a href="{{ route('custom.create') }}" class="nav-btn {{ request()->routeIs('custom.*') ? 'active' : '' }}">Buat Custom</a>
+  <a href="{{ url('/orders') }}"  class="nav-btn {{ request()->is('orders*') ? 'active' : '' }}">Riwayat Pesanan</a>
+  <a href="{{ url('/profile') }}" class="nav-btn {{ request()->is('profile*') ? 'active' : '' }}">Profil</a>
+
+  <form method="POST" action="{{ route('logout') }}" class="d-inline">
+    @csrf
+    <button type="submit" class="nav-btn">Keluar</button>
+  </form>
+</nav>
 
     <main class="container py-5">
         @yield('content')

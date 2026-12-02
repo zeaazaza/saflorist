@@ -52,5 +52,9 @@
     @yield('content')
 </div>
 @stack('scripts')
+
+<link rel="stylesheet" href="{{ asset('css/flower-curtain.css') }}">
+<script src="{{ asset('js/flower-curtain.js') }}"></script>
+
 </body>
 </html>

@@ -1,48 +1,38 @@
-@extends('layouts.saflorist')
-@section('title', $package->name . ' - Saflorist')
+@extends('layouts.app')
+@section('title', $package->name.' - Saflorist')
+
 @section('content')
-@php $img = 'images/paket/paket-'.$package->id.'.jpeg'; @endphp
+<section class="section">
+    <div class="container">
+        <a href="{{ route('packages.index') }}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Kembali ke paket</a>
 
-<div class="card">
-    <div class="card-body p-4">
-        <div class="row g-4 align-items-center">
-            <div class="col-md-5">
-                @if (file_exists(public_path($img)))
-                    <img src="{{ asset($img) }}" alt="{{ $package->name }}"
-                         class="w-100 rounded"
-                         style="aspect-ratio: 4 / 5; object-fit: cover; object-position: center;">
-                @else
-                    <div class="d-flex align-items-center justify-content-center meta rounded"
-                         style="aspect-ratio: 4 / 5; background:#FDF5F6;">Foto belum tersedia</div>
-                @endif
+        <div class="row g-4 mt-1">
+            <div class="col-md-6">
+                <div class="card-s overflow-hidden">
+                    <div class="thumb" style="border-radius:0">
+                        @if ($package->image)
+                            <img src="{{ asset($package->image) }}" alt="{{ $package->name }}">
+                        @else
+                            <i class="bi bi-flower2" aria-hidden="true"></i>
+                        @endif
+                    </div>
+                </div>
             </div>
+            <div class="col-md-6">
+                <h1 class="mb-2">{{ $package->name }}</h1>
+                <p class="price fs-3 mb-3">Rp {{ number_format($package->price, 0, ',', '.') }}</p>
+                <p class="text-muted">{{ $package->description }}</p>
 
-            <div class="col-md-7">
-                <h2 class="mb-3" style="font-size: 2.2rem;">{{ $package->name }}</h2>
-                <p class="mb-4" style="font-size: 1.15rem; line-height: 1.7; color: #5a5054;">
-                    {{ $package->description }}
-                </p>
-
-                <ul class="list-group mb-4" style="font-size: 1.15rem;">
-                    <li class="list-group-item py-3">Bunga: {{ $package->flower_type }}</li>
-                    <li class="list-group-item py-3">Kertas: {{ $package->paper ?? '-' }}</li>
-                    <li class="list-group-item py-3">Warna kertas: {{ $package->paper_color ?? '-' }}</li>
-                    <li class="list-group-item py-3">Ukuran: {{ $package->size ?? '-' }}</li>
-                    <li class="list-group-item py-3 price" style="font-size: 1.3rem;">
-                        Harga: Rp {{ number_format($package->price, 0, ',', '.') }}
-                    </li>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Bunga</span><strong>{{ $package->flower_type }}</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Kertas</span><strong>{{ $package->paper ?? '-' }}</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Warna kertas</span><strong>{{ $package->paper_color ?? '-' }}</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Ukuran</span><strong>{{ $package->size ?? '-' }}</strong></li>
                 </ul>
 
-                <div class="d-flex gap-2">
-                    <a href="{{ route('packages.index') }}" class="btn btn-outline-rose px-4 py-2 fs-5">Kembali</a>
-
-                    <form action="{{ route('packages.buy', $package) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-rose px-4 py-2 fs-5">Beli</button>
-                    </form>
-                </div>
+                <a href="{{ route('custom.create') }}" class="btn btn-primary">Custom dari paket ini</a>
             </div>
         </div>
     </div>
-</div>
+</section>
 @endsection

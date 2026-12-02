@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class OrderService
 {
@@ -51,7 +52,7 @@ class OrderService
     {
         DB::transaction(function () use ($o, $status, $note) {
             $o->update(['status' => $status]);
-            $o->logs()->create(['status' => $status, 'note' => $note, 'created_by' => auth()->id()]);
+           $o->logs()->create(['status' => $status, 'note' => $note, 'created_by' => Auth::id()]);
             // Hook Anggota 4: kurangi stok otomatis saat $status === 'diproses'.
         });
     }
@@ -72,6 +73,14 @@ class OrderService
         return 'https://wa.me/6287822707628' . self::phone($number) . '?text=' . rawurlencode($text);
     }
 
+    // Link WhatsApp ke CS toko (dipakai tombol headset di layouts/shop)
+    public static function csLink(): string
+    {
+        $no = DB::table('settings')->where('key', 'wa_number')->value('value');
+
+        return 'https://wa.me/' . self::phone((string) $no)
+            . '?text=' . rawurlencode('Halo Saflorist, saya ingin bertanya.');
+    }
     // Pelanggan -> toko
     public static function waToStore(Order $o): string
     {

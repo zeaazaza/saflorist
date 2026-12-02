@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TesBayarController;
 use App\Http\Controllers\PaymentNotificationController;
+use App\Http\Controllers\ProductOrderController;
 
 #anggota 2
 use App\Http\Controllers\CustomOrderController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PackageController;
+use App\Http\Controllers\ShopController;
 
 #anggota 3
 use App\Http\Controllers\Admin\OrderController;
@@ -22,20 +24,23 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\StockMovementController;
 
-#anggota 2: halaman awal (pengunjung ke daftar, yang sudah login ke paket)
+#halaman awal: tamu ke login, admin ke dashboard, pelanggan ke katalog
 Route::get('/', function () {
     if (Auth::check()) {
         return Auth::user()->role === 'admin'
             ? redirect()->route('admin.dashboard')
-            : redirect()->route('packages.index');
+            : redirect()->route('shop.catalog');
     }
     return redirect()->route('login');
 });
 
-#anggota 2: tujuan setelah login (dipakai AuthController)
+#tujuan setelah login (dipakai AuthController lewat route('home'))
 Route::get('/beranda', function () {
-    return redirect()->route('packages.index');
+    return redirect()->route('shop.catalog');
 })->name('home');
+
+#katalog produk per kategori (ShopController)
+Route::get('/catalog', [ShopController::class, 'catalog'])->name('shop.catalog');
 
 #anggota 1: login dan register (hanya untuk yang belum login)
 Route::middleware('guest')->group(function () {
@@ -57,6 +62,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
+
+    Route::get('/catalog/{product:slug}/pesan', [ProductOrderController::class, 'create'])->name('shop.order.create');
+Route::post('/catalog/{product:slug}/pesan', [ProductOrderController::class, 'store'])->name('shop.order.store');
 
     Route::get('/checkout/{order}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{order}', [CheckoutController::class, 'store'])->name('checkout.store');

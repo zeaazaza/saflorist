@@ -2,54 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
 use App\Models\Package;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Auth;
 
 class PackageController extends Controller
 {
-    public function index()
-    {
-        $packages = Package::where('is_active', true)->get();
-        return view('packages.index', compact('packages'));
-    }
+public function index(\Illuminate\Http\Request $request)
+{
+    $q    = trim((string) $request->query('q'));
+    $type = $request->query('jenis');
+    $sort = $request->query('urut');
+
+    $packages = Package::where('is_active', true)
+        ->when($q !== '', fn ($query) => $query->where(
+            fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('description', 'like', "%{$q}%")
+        ))
+        ->when($type, fn ($query) => $query->where('flower_type', $type))
+        ->when($sort === 'termurah', fn ($query) => $query->orderBy('price'))
+        ->when($sort === 'termahal', fn ($query) => $query->orderByDesc('price'))
+        ->when(! in_array($sort, ['termurah', 'termahal'], true), fn ($query) => $query->latest())
+        ->get();
+
+    $types = Package::where('is_active', true)->distinct()->orderBy('flower_type')->pluck('flower_type');
+
+    return view('packages.index', compact('packages', 'types', 'q', 'type', 'sort'));
+}
 
     public function show(Package $package)
     {
         return view('packages.show', compact('package'));
-    }
-
-    public function buy(Request $request, Package $package)
-    {
-        $qty = max(1, (int) $request->input('qty', 1));
-        $total = $package->price * $qty;
-
-        $order = DB::transaction(function () use ($package, $qty, $total) {
-            $order = Order::create([
-                'code'            => 'SF-' . strtoupper(Str::random(8)),
-                'user_id'         => Auth::id(),
-                'order_type'      => 'package',
-                'price_confirmed' => true,
-                'total'           => $total,
-            ]);
-
-            DB::table('order_items')->insert([
-                'order_id'   => $order->id,
-                'package_id' => $package->id,
-                'name'       => $package->name,
-                'price'      => $package->price,
-                'qty'        => $qty,
-                'subtotal'   => $total,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return $order;
-        });
-
-        return redirect()->route('checkout.show', $order);
     }
 }
