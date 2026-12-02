@@ -34,6 +34,11 @@
                 ? 'Rp '.number_format($order->total, 0, ',', '.')
                 : 'Menunggu penetapan admin' }}
         </li>
+        @isset($items)
+            @foreach ($items as $item)
+                <li class="list-group-item">{{ $item->name }} x{{ $item->qty }}</li>
+            @endforeach
+        @endisset
     </ul>
 
     @if ($req && $req->reference_image)
