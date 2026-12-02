@@ -2,6 +2,7 @@
 @push('styles')<link rel="stylesheet" href="{{ asset('css/orders.css') }}">@endpush
 @section('content')
 @php $next = \App\Services\OrderService::NEXT[$order->status] ?? []; @endphp
+@php $sisa = $order->total - $order->paid_amount; @endphp
 <div class="fl-page p-3 p-lg-4">
   <div class="fl-hero mx-0">
     <a href="{{ route('admin.orders.index') }}" class="text-white small text-decoration-none"><i class="bi bi-arrow-left"></i> Semua pesanan</a>
@@ -53,6 +54,35 @@
         <div class="d-flex justify-content-between mb-2"><span>Total</span><b style="color:var(--rose)">Rp{{ number_format($order->total,0,',','.') }}</b></div>
         <button class="fl-btn ghost w-100">Simpan</button>
       </form>
+
+      <div class="fl-card fl-in mb-3" style="--i:2">
+        <h2 class="h6 mb-2">Pembayaran</h2>
+        <div class="d-flex justify-content-between small mb-1"><span>Total</span><span>Rp{{ number_format($order->total,0,',','.') }}</span></div>
+        <div class="d-flex justify-content-between small mb-1"><span>Sudah dibayar</span><span>Rp{{ number_format($order->paid_amount,0,',','.') }}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span>Sisa</span><b style="color:var(--rose)">Rp{{ number_format(max($sisa,0),0,',','.') }}</b></div>
+        <div class="small mb-2">Status: <b>{{ $order->payment_status }}</b></div>
+
+        @foreach($order->payments as $p)
+          <div class="d-flex justify-content-between small text-muted">
+            <span>{{ strtoupper($p->method) }} · {{ $p->paid_at?->translatedFormat('d M, H:i') }}</span>
+            <span>Rp{{ number_format($p->amount,0,',','.') }}</span>
+          </div>
+        @endforeach
+
+        @if($sisa > 0 && $order->status !== 'dibatalkan')
+        <form method="POST" action="{{ route('admin.orders.pay',$order) }}" class="mt-3">@csrf
+          <label class="fl-label" for="method">Metode</label>
+          <select id="method" name="method" class="fl-input mb-2">
+            <option value="tunai">Tunai</option>
+            <option value="qris">QRIS</option>
+          </select>
+          <label class="fl-label" for="amount">Nominal (Rp)</label>
+          <input id="amount" type="number" min="1" max="{{ $sisa }}" name="amount" value="{{ $sisa }}" class="fl-input mb-2" required>
+          <input name="note" class="fl-input mb-2" placeholder="Catatan (opsional)" maxlength="200">
+          <button class="fl-btn w-100" onclick="return confirm('Catat pembayaran ini?')">Catat pembayaran</button>
+        </form>
+        @endif
+      </div>
 
       <form method="POST" action="{{ route('admin.orders.suggest',$order) }}" class="fl-sub fl-in mb-3" style="--i:3">@csrf @method('PATCH')
         <b><i class="bi bi-flower2"></i> Usul bunga pengganti</b>
