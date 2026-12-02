@@ -13,7 +13,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pesanan/{order}/substitusi', [TrackingController::class, 'answerSubstitute'])->name('orders.substitute');
 });
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('pesanan/buat', [OrderController::class, 'create'])->name('orders.create');
     Route::post('pesanan', [OrderController::class, 'store'])->name('orders.store');
