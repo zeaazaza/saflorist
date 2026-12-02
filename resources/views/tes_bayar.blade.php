@@ -11,14 +11,14 @@
                 Selesaikan pembayaran untuk memproses pesanan bunga Anda.
             </p>
 
-            <div class="bg-soft-pink rounded-3 p-3 mb-4 text-start">
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="text-muted">Order ID</span>
-                    <span class="fw-bold text-green">#{{ $orderId }}</span>
+            <div class="pay-summary mb-4 text-start">
+                <div class="d-flex justify-content-between mb-2">
+                    <span style="opacity:.8;">Order ID</span>
+                    <span class="fw-bold">#{{ $orderId }}</span>
                 </div>
-                <div class="d-flex justify-content-between">
-                    <span class="text-muted">Total bayar</span>
-                    <span class="fw-bold text-pink">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="opacity:.8;">Total bayar</span>
+                    <span class="fw-bold font-serif fs-4" style="color:#fff;">
                         Rp {{ number_format($amount, 0, ',', '.') }}
                     </span>
                 </div>
