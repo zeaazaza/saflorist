@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@push('styles')<link rel="stylesheet" href="{{ asset('css/orders.css') }}">@endpush
 @section('content')
-<div class="fl-page p-3 p-lg-4">
+<link rel="stylesheet" href="{{ asset('css/orders.css') }}">
+<div class="fl-page"><div class="fl-wrap">
   <h1 class="h3 mb-3">Input Pesanan Manual</h1>
   @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
   <form method="POST" action="{{ route('admin.orders.store') }}" class="row g-3">@csrf
@@ -29,11 +29,11 @@
     </div></div>
     <div class="col-12"><button class="fl-btn w-100">Simpan pesanan</button></div>
   </form>
-</div>
+</div></div>
 <template id="tpl"><div class="d-flex gap-2 mb-2 fl-in">
   <select name="items[__i__][product_id]" class="fl-input" required aria-label="Produk">
     <option value="">Pilih produk…</option>
-    @foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }} — Rp{{ number_format($p->price,0,',','.') }}</option>@endforeach
+    @foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }} — Rp{{ number_format($p->price_start,0,',','.') }}</option>@endforeach
   </select>
   <input type="number" min="1" value="1" name="items[__i__][qty]" class="fl-input" style="max-width:90px" aria-label="Jumlah">
   <button type="button" class="fl-btn ghost px-3" onclick="this.parentNode.remove()" aria-label="Hapus baris"><i class="bi bi-trash"></i></button>

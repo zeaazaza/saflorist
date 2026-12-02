@@ -105,7 +105,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        return view('admin.orders.create', ['products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'price'])]);
+        return view('admin.orders.create', ['products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'price_start'])]);
     }
 
     public function store(Request $r)
@@ -126,8 +126,8 @@ class OrderController extends Controller
             $sub = 0; $rows = [];
             foreach ($d['items'] as $i) {
                 $p = $products[$i['product_id']];
-                $sub += $p->price * $i['qty'];
-                $rows[] = ['product_id' => $p->id, 'qty' => $i['qty'], 'price' => $p->price, 'subtotal' => $p->price * $i['qty']];
+                $sub += $p->price_start * $i['qty'];
+                $rows[] = ['product_id' => $p->id, 'qty' => $i['qty'], 'price' => $p->price_start, 'subtotal' => $p->price_start * $i['qty']];
             }
             $fee = $d['fulfillment'] === 'antar' ? ($d['shipping_fee'] ?? 0) : 0;
             $o = Order::create([

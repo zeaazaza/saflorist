@@ -30,10 +30,10 @@ class OrderService
         'siap'                => ['selesai'],
     ];
 
-    public const STAGES = ['Dipesan', 'Dikonfirmasi', 'Dibayar', 'Diproses', 'Siap', 'Selesai'];
+    public const STAGES = ['Dipesan', 'Dikonfirmasi', 'Diproses', 'Siap', 'Selesai'];
     private const STAGE_OF = [
         'menunggu_konfirmasi' => 0, 'dikonfirmasi' => 1, 'menunggu_pembayaran' => 1,
-        'dp_diterima' => 2, 'lunas' => 2, 'diproses' => 3, 'siap' => 4, 'selesai' => 5,
+        'dp_diterima' => 1, 'lunas' => 1, 'diproses' => 2, 'siap' => 3, 'selesai' => 4,
     ];
 
     public static function meta(string $s): array { return self::STATUS[$s] ?? [$s, 'bi-dot', 'info']; }
@@ -69,7 +69,7 @@ class OrderService
 
     private static function wa(string $number, string $text): string
     {
-        return 'https://wa.me/6287822707628' . self::phone($number) . '?text=' . rawurlencode($text);
+        return 'https://wa.me/' . self::phone($number) . '?text=' . rawurlencode($text);
     }
 
     // Pelanggan -> toko

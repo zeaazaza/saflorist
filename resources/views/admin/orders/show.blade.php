@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@push('styles')<link rel="stylesheet" href="{{ asset('css/orders.css') }}">@endpush
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/orders.css') }}">
 @php $next = \App\Services\OrderService::NEXT[$order->status] ?? []; @endphp
 @php $sisa = $order->total - $order->paid_amount; @endphp
 <div class="fl-page p-3 p-lg-4">
@@ -14,23 +14,27 @@
   @if(session('ok'))<div class="alert alert-success mt-3" role="status">{{ session('ok') }}</div>@endif
   @if($errors->any())<div class="alert alert-danger mt-3" role="alert">{{ $errors->first() }}</div>@endif
 
-  <div class="row g-3 mt-1">
-    <div class="col-lg-7">
-      <div class="fl-card fl-in mb-3">
-        <h2 class="h6 mb-3">Item pesanan</h2>
+      <div class="fl-card fl-in mb-4" style="--i:1">
+        <h2 class="fl-h">Item pesanan</h2>
         @foreach($order->items as $it)
-          <div class="d-flex justify-content-between small mb-1"><span>{{ $it->product->name ?? 'Buket custom' }} × {{ $it->qty }}</span><span>Rp{{ number_format($it->subtotal,0,',','.') }}</span></div>
+          <div class="fl-item">
+            <div class="fl-thumb">@if($it->product?->image)<img src="{{ asset('storage/'.$it->product->image) }}" alt="">@else<i class="bi bi-flower1"></i>@endif</div>
+            <div class="flex-fill"><div class="fw-semibold">{{ $it->product->name ?? 'Buket custom' }}</div><div class="fl-muted">{{ $it->qty }} × Rp{{ number_format($it->price,0,',','.') }}</div></div>
+            <div class="fw-semibold">Rp{{ number_format($it->subtotal,0,',','.') }}</div>
+          </div>
         @endforeach
-        <hr><div class="small text-muted">{{ $order->notes }} @if($order->card_message)<br><i class="bi bi-card-text"></i> {{ $order->card_message }}@endif</div>
-        <div class="small mt-2"><i class="bi bi-calendar-event"></i> {{ $order->schedule_at?->translatedFormat('d M Y, H:i') }} · {{ $order->fulfillment === 'antar' ? $order->address : 'Ambil di toko' }}</div>
+        <hr class="fl-hr">
+        <div class="fl-info"><span class="fl-ico"><i class="bi bi-calendar-event"></i></span><div><b>Jadwal</b>{{ $order->schedule_at?->translatedFormat('l, d M Y · H:i') }}</div></div>
+        <div class="fl-info"><span class="fl-ico"><i class="bi {{ $order->fulfillment === 'antar' ? 'bi-truck' : 'bi-shop' }}"></i></span><div><b>{{ $order->fulfillment === 'antar' ? 'Diantar ke' : 'Ambil di toko' }}</b>{{ $order->fulfillment === 'antar' ? $order->address : 'Bloomora' }}</div></div>
+        @if($order->card_message)<div class="fl-info"><span class="fl-ico"><i class="bi bi-card-text"></i></span><div><b>Kartu ucapan</b>{{ $order->card_message }}</div></div>@endif
+        @if($order->notes)<div class="fl-info"><span class="fl-ico"><i class="bi bi-chat-left-text"></i></span><div><b>Catatan</b>{{ $order->notes }}</div></div>@endif
       </div>
-      <div class="fl-card fl-in" style="--i:1"><h2 class="h6 mb-3">Riwayat status</h2>@include('orders.partials.timeline')</div>
     </div>
 
-    <div class="col-lg-5">
+    <div class="col-lg-5 col-xl-4">
       @if($next || !in_array($order->status,['selesai','dibatalkan']))
-      <form method="POST" action="{{ route('admin.orders.status',$order) }}" class="fl-card fl-in mb-3" style="--i:1">@csrf @method('PATCH')
-        <h2 class="h6 mb-2">Ubah status</h2>
+      <form method="POST" action="{{ route('admin.orders.status',$order) }}" class="fl-card fl-in mb-4" style="--i:1">@csrf @method('PATCH')
+        <h2 class="fl-h">Ubah status</h2>
         <input name="note" class="fl-input mb-2" placeholder="Catatan untuk timeline (opsional)" maxlength="200">
         <div class="d-grid gap-2">
           @foreach($next as $s)
@@ -43,15 +47,15 @@
       </form>
       @endif
 
-      <form method="POST" action="{{ route('admin.orders.price',$order) }}" class="fl-card fl-in mb-3" style="--i:2">@csrf @method('PATCH')
-        <h2 class="h6 mb-2">Harga & ongkir</h2>
+      <form method="POST" action="{{ route('admin.orders.price',$order) }}" class="fl-card fl-in mb-4" style="--i:2">@csrf @method('PATCH')
+        <h2 class="fl-h">Harga &amp; ongkir</h2>
         @if($order->order_type === 'custom')
           <label class="fl-label" for="subtotal">Harga final buket (Rp)</label>
           <input id="subtotal" type="number" min="0" name="subtotal" value="{{ $order->subtotal }}" class="fl-input mb-2">
         @endif
         <label class="fl-label" for="fee">Ongkir (Rp)</label>
         <input id="fee" type="number" min="0" name="shipping_fee" value="{{ $order->shipping_fee }}" class="fl-input mb-2">
-        <div class="d-flex justify-content-between mb-2"><span>Total</span><b style="color:var(--rose)">Rp{{ number_format($order->total,0,',','.') }}</b></div>
+        <div class="fl-line mb-2"><span>Total</span><span class="fl-total">Rp{{ number_format($order->total,0,',','.') }}</span></div>
         <button class="fl-btn ghost w-100">Simpan</button>
       </form>
 
@@ -90,6 +94,11 @@
         <textarea name="substitute_note" class="fl-input my-2" rows="2" maxlength="300" placeholder="Contoh: Mawar merah habis, diganti mawar pink" required></textarea>
         <button class="fl-btn w-100">Kirim usulan</button>
       </form>
+
+      <div class="d-grid gap-2 fl-in" style="--i:4">
+        <a class="fl-btn wa" target="_blank" rel="noopener" href="{{ \App\Services\OrderService::waToCustomer($order) }}"><i class="bi bi-whatsapp"></i> Chat pelanggan</a>
+        <a class="fl-btn ghost" href="{{ route('admin.orders.index') }}">Semua pesanan</a>
+      </div>
     </div>
   </div>
   <div class="fl-dock"><a class="fl-btn wa" target="_blank" rel="noopener" href="{{ \App\Services\OrderService::waToCustomer($order) }}"><i class="bi bi-whatsapp"></i> Chat pelanggan</a></div>

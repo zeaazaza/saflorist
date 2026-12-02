@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@push('styles')<link rel="stylesheet" href="{{ asset('css/orders.css') }}">@endpush
 @section('content')
-<div class="fl-page p-3 p-lg-4">
+<link rel="stylesheet" href="{{ asset('css/orders.css') }}">
+<div class="fl-page"><div class="fl-wrap">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <h1 class="h3 mb-0">Manajemen Pesanan</h1>
     <a href="{{ route('admin.orders.create') }}" class="fl-btn"><i class="bi bi-plus-lg"></i> Pesanan Manual</a>
@@ -20,7 +20,7 @@
 
   <div class="row g-3">
   @forelse($orders as $i => $o)
-    <div class="col-12 col-lg-6">
+    <div class="col-12 col-md-6 col-xxl-4">
       <div class="fl-card hover fl-in h-100" style="--i:{{ $i }}">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div><b class="fl-title">{{ $o->code }}</b><div class="small text-muted">{{ $o->user->name }} · {{ $o->created_at->diffForHumans() }}</div></div>
@@ -41,5 +41,5 @@
   @endforelse
   </div>
   <div class="mt-3">{{ $orders->links() }}</div>
-</div>
+</div></div>
 @endsection

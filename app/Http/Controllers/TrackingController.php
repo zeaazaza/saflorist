@@ -22,7 +22,7 @@ class TrackingController extends Controller
     {
         if (auth()->check()) $base = auth()->user()->orders();
         elseif (app()->isLocal()) $base = Order::query(); // demo lokal saja
-        else return view('tracking.empty');
+        else $base = Order::whereRaw('1 = 0'); // tamu di produksi: menu tetap tampil, isi kosong
 
         $byStatus = (clone $base)->reorder()->selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
         $counts = collect(self::TABS)->map(fn ($t) => $t[1] ? collect($t[1])->sum(fn ($s) => $byStatus[$s] ?? 0) : $byStatus->sum());
