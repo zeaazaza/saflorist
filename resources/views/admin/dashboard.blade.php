@@ -7,122 +7,169 @@
 <script src="{{ asset('js/flower-curtain.js') }}"></script>
 
 <style>
-    .dash-hero { background: linear-gradient(120deg, var(--sf-pink-soft), #fff); border-radius: 24px; padding: 28px 32px; position: relative; overflow: hidden; }
-    .dash-hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 230px; height: 230px; border-radius: 50%; background: var(--sf-pink-mid); opacity: .5; }
-    .dash-hero h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
-    .stat { border-radius: 22px; padding: 22px; position: relative; overflow: hidden; height: 100%; }
-    .stat::after { content: ""; position: absolute; right: -18px; bottom: -18px; width: 90px; height: 90px; border-radius: 28px; transform: rotate(25deg); background: rgba(255,255,255,.35); }
-    .stat > i { position: absolute; right: 18px; top: 16px; font-size: 1.4rem; opacity: .55; }
-    .stat .lbl { font-size: .85rem; font-weight: 700; opacity: .85; }
-    .stat .num { font-family: var(--sf-font-heading); font-size: 2.8rem; font-weight: 700; line-height: 1.1; }
-    .s-green { background: var(--sf-green-soft); color: var(--sf-green); }
-    .s-gold  { background: var(--sf-gold-soft); color: #7a5c1f; }
-    .s-pink  { background: var(--sf-pink-mid); color: #8d2f40; }
-    .s-dark  { background: var(--sf-green); color: #fff; }
-    .s-dark::after { background: rgba(255,255,255,.08); }
-    .rs, .mv { padding: 14px 20px; border-bottom: 1px solid var(--sf-border); }
+    /* kartu sambutan */
+    .hero { position: relative; overflow: hidden; border-radius: 32px; padding: 34px 38px; border: 2px solid #fff;
+            background: linear-gradient(120deg, #fff 0%, #fde8e8 55%, #fcf3d4 100%); box-shadow: 0 14px 36px rgba(178,74,92,.14); }
+    .hero::before { content: ""; position: absolute; right: -60px; top: -70px; width: 280px; height: 280px; border-radius: 50%;
+                    background: radial-gradient(circle at 35% 35%, #f7c6cd, rgba(247,198,205,.1) 70%); }
+    .hero::after { content: ""; position: absolute; right: 170px; bottom: -100px; width: 220px; height: 220px; border-radius: 50%;
+                   background: radial-gradient(circle at 40% 40%, rgba(141,155,92,.35), rgba(141,155,92,0) 70%); }
+    .hero .fl { position: absolute; color: var(--sf-pink); opacity: .28; pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-eyebrow { font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 700; color: var(--sf-green); }
+    .hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin: 6px 0 8px; }
+    .hero h1 span { color: var(--sf-pink); }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: .85rem; }
+    .pill-ok { background: var(--sf-green-soft); color: #46541f; }
+    .pill-warn { background: var(--sf-gold-soft); color: var(--sf-gold-dark); }
+
+    /* kartu statistik */
+    .stat { border-radius: 26px; padding: 22px 24px; position: relative; overflow: hidden; height: 100%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 12px 28px rgba(178,74,92,.12); }
+    .stat > i.ico { position: absolute; right: 20px; top: 18px; font-size: 1.5rem; opacity: .5; }
+    .stat .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+    .stat .num { font-family: var(--sf-font-heading); font-size: 2.7rem; font-weight: 700; line-height: 1.1; }
+    .stat small { opacity: .9; }
+    .stat .trk { height: 8px; border-radius: 99px; background: rgba(255,255,255,.8); overflow: hidden; margin: 8px 0 6px; }
+    .stat .trk span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8d9b5c, #c3cf8f); }
+    .stat .tri { display: flex; gap: 20px; }
+    .stat .tri .num { font-size: 1.8rem; }
+
+    /* tiga kartu sejajar: tinggi isi dibatasi biar sama */
+    .tri-card .card-body, .tri-card .scroll { height: 300px; }
+    .tri-card .scroll { overflow-y: auto; }
+
+    /* daftar */
+    .rs, .mv { padding: 14px 22px; border-bottom: 1px solid var(--sf-border); }
     .rs:last-child, .mv:last-child { border-bottom: 0; }
     .bar { height: 8px; border-radius: 99px; background: var(--sf-pink-soft); overflow: hidden; }
-    .bar span { display: block; height: 100%; border-radius: 99px; background: var(--sf-pink); }
+    .bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #de8294, #b24a5c); }
     .mv { display: flex; align-items: center; gap: 14px; }
-    .ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+    .ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; }
     .ic-masuk { background: var(--sf-green-soft); color: var(--sf-green); }
     .ic-keluar { background: var(--sf-pink-soft); color: var(--sf-pink-dark); }
-    .ic-dibuang { background: var(--sf-gold-soft); color: #7a5c1f; }
+    .ic-dibuang { background: var(--sf-gold-soft); color: var(--sf-gold-dark); }
+    .empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--sf-muted); }
+    .empty i { font-size: 2.2rem; display: block; margin-bottom: 6px; color: var(--sf-pink-mid); }
 </style>
 
 @php
     $jam   = now()->hour;
     $salam = $jam < 11 ? 'Pagi' : ($jam < 15 ? 'Siang' : ($jam < 18 ? 'Sore' : 'Malam'));
     $perluRestok = $lowCount + $emptyCount;
+    $aman = max(0, $totalMaterials - $perluRestok);
+    $persenAman = $totalMaterials > 0 ? (int) round($aman / $totalMaterials * 100) : 0;
     $icon = ['masuk' => 'bi-arrow-down-circle', 'keluar' => 'bi-arrow-up-circle', 'dibuang' => 'bi-trash3'];
 @endphp
 
-<div class="dash-hero mb-4">
-    <div class="position-relative" style="z-index: 1">
-        <div class="small text-muted mb-1">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
-        <h1 class="mb-2">Selamat {{ $salam }}, {{ auth()->user()->name ?? 'Admin' }}</h1>
-        <p class="text-muted mb-3">{{ $perluRestok > 0 ? "Ada {$perluRestok} bahan yang perlu direstok." : 'Semua Stok Bahan Aman Hari Ini.' }}</p>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.stock.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Catat mutasi</a>
-            <a href="{{ route('admin.materials.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah bahan</a>
+{{-- Sambutan --}}
+<div class="hero mb-4">
+    <i class="bi bi-flower1 fl" style="right: 70px; top: 24px; font-size: 5.5rem; transform: rotate(14deg)"></i>
+    <i class="bi bi-flower3 fl" style="right: 210px; bottom: 18px; font-size: 3rem; color: var(--sf-green); transform: rotate(-12deg)"></i>
+    <i class="bi bi-flower2 fl" style="right: 24px; bottom: 28px; font-size: 2.4rem; transform: rotate(30deg)"></i>
+    <div class="hero-inner">
+        <div class="hero-eyebrow">Selamat {{ $salam }} &middot; {{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
+        <h1>Selamat Datang, <span>{{ auth()->user()->name ?? 'Admin' }}</span></h1>
+        <div>
+            @if ($perluRestok > 0)
+                <span class="pill pill-warn"><i class="bi bi-exclamation-circle"></i> Ada {{ $perluRestok }} bahan yang perlu direstok</span>
+            @else
+                <span class="pill pill-ok"><i class="bi bi-check2-circle"></i> Semua stok bahan aman hari ini</span>
+            @endif
         </div>
     </div>
 </div>
 
+{{-- Statistik --}}
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><div class="stat s-green"><i class="bi bi-flower1"></i>
-        <div class="lbl">Total Bahan</div><div class="num">{{ $totalMaterials }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat s-gold"><i class="bi bi-exclamation-triangle"></i>
-        <div class="lbl">Stok Menipis</div><div class="num">{{ $lowCount }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat s-pink"><i class="bi bi-x-circle"></i>
-        <div class="lbl">Stok Habis</div><div class="num">{{ $emptyCount }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat s-dark"><i class="bi bi-activity"></i>
-        <div class="lbl mb-1">7 Hari Terakhir</div>
-        <div class="d-flex gap-3">
-            <div><div class="num fs-3">{{ array_sum($masuk) }}</div><small>masuk</small></div>
-            <div><div class="num fs-3">{{ array_sum($keluar) }}</div><small>keluar</small></div>
-            <div><div class="num fs-3">{{ array_sum($dibuang) }}</div><small>dibuang</small></div>
-        </div></div></div>
-</div>
-
-<div class="row g-3 mb-4">
-    <div class="col-lg-8">
-        <div class="card h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Pergerakan Stok 7 Hari Terakhir</span>
-                <a href="{{ route('admin.stock.index') }}" class="small">Lihat riwayat</a>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-green"><i class="bi bi-flower1 ico"></i>
+            <div class="lbl">Total Bahan</div>
+            <div class="num">{{ $totalMaterials }}</div>
+            <div class="trk"><span style="width: {{ $persenAman }}%"></span></div>
+            <small>{{ $totalMaterials > 0 ? "{$aman} bahan aman ({$persenAman}%)" : 'Belum ada bahan' }}</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-gold"><i class="bi bi-exclamation-triangle ico"></i>
+            <div class="lbl">Stok Menipis</div>
+            <div class="num">{{ $lowCount }}</div>
+            <small>Perlu segera dipantau</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-pink"><i class="bi bi-x-circle ico"></i>
+            <div class="lbl">Stok Habis</div>
+            <div class="num">{{ $emptyCount }}</div>
+            <small>Perlu direstok</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-dark"><i class="bi bi-activity ico"></i>
+            <div class="lbl mb-1">7 Hari Terakhir</div>
+            <div class="tri">
+                <div><div class="num">{{ array_sum($masuk) }}</div><small>masuk</small></div>
+                <div><div class="num">{{ array_sum($keluar) }}</div><small>keluar</small></div>
+                <div><div class="num">{{ array_sum($dibuang) }}</div><small>dibuang</small></div>
             </div>
-            <div class="card-body"><canvas id="stockChart" height="120"></canvas></div>
-        </div>
-    </div>
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-header">Perlu restok</div>
-            @forelse ($needRestock as $m)
-                @php $pct = min(100, (int) round($m->stock / max($m->min_stock, 1) * 100)); @endphp
-                <div class="rs">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <strong>{{ $m->name }}</strong>
-                        @if ($m->stock <= 0)
-                            <span class="badge text-bg-danger">Habis</span>
-                        @else
-                            <span class="badge text-bg-warning">Menipis</span>
-                        @endif
-                    </div>
-                    <div class="bar mb-1"><span style="width: {{ $pct }}%"></span></div>
-                    <small class="text-muted">{{ $m->stock }} dari minimum {{ $m->min_stock }} {{ $m->unit }}</small>
-                </div>
-            @empty
-                <div class="p-4 text-center text-muted">
-                    <i class="bi bi-check2-circle fs-2 d-block mb-1" style="color: var(--sf-sage-dark)"></i>Semua stok aman.
-                </div>
-            @endforelse
         </div>
     </div>
 </div>
 
+{{-- Tiga kartu sejajar: grafik, perlu restok, mutasi terbaru --}}
 <div class="row g-3">
-    <div class="col-12">
-        <div class="card h-100">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Mutasi terbaru</span>
-                <a href="{{ route('admin.stock.index') }}" class="small">Lihat semua</a>
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Pergerakan Stok 7 Hari Terakhir</div>
+            <div class="card-body">
+                <div style="position: relative; height: 100%"><canvas id="stockChart"></canvas></div>
             </div>
-            @forelse ($recent as $mv)
-                <div class="mv">
-                    <span class="ic ic-{{ $mv->type }}"><i class="bi {{ $icon[$mv->type] ?? 'bi-dot' }}"></i></span>
-                    <div class="flex-grow-1">
-                        <div class="fw-bold">{{ $mv->material->name ?? '-' }}</div>
-                        <small class="text-muted">{{ ucfirst($mv->type) }} · {{ $mv->created_at->locale('id')->diffForHumans() }}</small>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Perlu restok</div>
+            <div class="scroll">
+                @forelse ($needRestock as $m)
+                    @php $pct = min(100, (int) round($m->stock / max($m->min_stock, 1) * 100)); @endphp
+                    <div class="rs">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>{{ $m->name }}</strong>
+                            @if ($m->stock <= 0)
+                                <span class="badge text-bg-danger">Habis</span>
+                            @else
+                                <span class="badge text-bg-warning">Menipis</span>
+                            @endif
+                        </div>
+                        <div class="bar mb-1"><span style="width: {{ $pct }}%"></span></div>
+                        <small class="text-muted">{{ $m->stock }} dari minimum {{ $m->min_stock }} {{ $m->unit }}</small>
                     </div>
-                    <div class="fw-bold" style="color: {{ $mv->type === 'masuk' ? 'var(--sf-green)' : 'var(--sf-pink-dark)' }}">
-                        {{ $mv->type === 'masuk' ? '+' : '-' }}{{ $mv->qty }}
+                @empty
+                    <div class="empty"><i class="bi bi-check2-circle" style="color: var(--sf-sage-dark)"></i>Semua stok aman.</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Mutasi terbaru</div>
+            <div class="scroll">
+                @forelse ($recent as $mv)
+                    <div class="mv">
+                        <span class="ic ic-{{ $mv->type }}"><i class="bi {{ $icon[$mv->type] ?? 'bi-dot' }}"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ $mv->material->name ?? '-' }}</div>
+                            <small class="text-muted">{{ ucfirst($mv->type) }} &middot; {{ $mv->created_at->locale('id')->diffForHumans() }}</small>
+                        </div>
+                        <div class="fw-bold" style="color: {{ $mv->type === 'masuk' ? 'var(--sf-green)' : 'var(--sf-pink-dark)' }}">
+                            {{ $mv->type === 'masuk' ? '+' : '-' }}{{ $mv->qty }}
+                        </div>
                     </div>
-                </div>
-            @empty
-                <div class="p-4 text-center text-muted">Belum ada mutasi.</div>
-            @endforelse
+                @empty
+                    <div class="empty"><i class="bi bi-flower2"></i>Belum ada mutasi.</div>
+                @endforelse
+            </div>
         </div>
     </div>
 </div>
@@ -135,17 +182,18 @@
         data: {
             labels: @json($labels),
             datasets: [
-                { label: 'Masuk',   data: @json($masuk),   backgroundColor: '#2C4C3B', borderRadius: 8, barPercentage: .7 },
-                { label: 'Keluar',  data: @json($keluar),  backgroundColor: '#D36B7A', borderRadius: 8, barPercentage: .7 },
-                { label: 'Dibuang', data: @json($dibuang), backgroundColor: '#E0BD6B', borderRadius: 8, barPercentage: .7 },
+                { label: 'Masuk',   data: @json($masuk),   backgroundColor: '#8d9b5c', borderRadius: 8, barPercentage: .75 },
+                { label: 'Keluar',  data: @json($keluar),  backgroundColor: '#b24a5c', borderRadius: 8, barPercentage: .75 },
+                { label: 'Dibuang', data: @json($dibuang), backgroundColor: '#e8cd7e', borderRadius: 8, barPercentage: .75 },
             ],
         },
         options: {
             responsive: true,
-            plugins: { legend: { position: 'bottom' } },
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } } },
             scales: {
-                x: { grid: { display: false } },
-                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f4e6e9' } },
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f6dcdc' } },
             },
         },
     });
