@@ -1,4 +1,4 @@
-@extends('layouts.pembayaran')
+@extends('layouts.saflorist')
 
 @section('title', 'Pesanan Berhasil - Saflorist')
 

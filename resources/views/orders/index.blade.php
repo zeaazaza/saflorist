@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('layouts.saflorist')
 @section('title', 'Riwayat Pesanan')
 @section('content')
 @php
