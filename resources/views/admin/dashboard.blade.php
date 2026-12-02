@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Dashboard')
+@section('title', 'Beranda')
 
 @section('content')
 {{-- Transisi tirai bunga setelah login (hanya jalan sekali setelah login) --}}
