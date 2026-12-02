@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use Midtrans\Config;
 use Midtrans\Snap;
+use Illuminate\Support\Facades\Auth;
 
 class TesBayarController extends Controller
 {
@@ -46,7 +47,7 @@ class TesBayarController extends Controller
     // pembayaran pesanan sungguhan
     public function show(Order $order)
     {
-        abort_unless($order->user_id === auth()->id(), 403);
+        abort_unless($order->user_id === Auth::id(), 403);
 
         $sisa = $order->total - $order->paid_amount;
         abort_if($sisa <= 0, 404, 'Pesanan sudah lunas.');
