@@ -37,15 +37,15 @@
 @endsection
 
 @push('scripts')
+<script src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="{{ config('midtrans.client_key') }}"></script>
 <script>
+    const urlPesanan = "{{ route('orders.index') }}";
+
     document.getElementById('bayar').onclick = function () {
-        snap.pay('{{ $snapToken }}', {
-            onSuccess: function (r) {
-                window.location.href = '{{ route('orders.index') }}';
-            },
-            onPending: function (r) {
-                window.location.href = '{{ route('orders.index') }}';
-            },
+        snap.pay("{{ $snapToken }}", {
+            onSuccess: function (r) { window.location.href = urlPesanan; },
+            onPending: function (r) { window.location.href = urlPesanan; },
             onError: function (r) {
                 alert('Pembayaran gagal, silakan coba lagi.');
                 console.log(r);
