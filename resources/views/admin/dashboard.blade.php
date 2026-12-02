@@ -25,9 +25,6 @@
     .ic-masuk { background: var(--sf-green-soft); color: var(--sf-green); }
     .ic-keluar { background: var(--sf-pink-soft); color: var(--sf-pink-dark); }
     .ic-dibuang { background: #f3dede; color: #a33; }
-    .quick a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--sf-bg); color: var(--sf-text); text-decoration: none; font-weight: 700; transition: .2s; }
-    .quick a:hover { background: var(--sf-pink-soft); transform: translateY(-2px); color: var(--sf-text); }
-    .quick i { color: var(--sf-pink); font-size: 1.2rem; }
 </style>
 
 @php
@@ -101,7 +98,7 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-7">
+    <div class="col-lg-12">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Mutasi terbaru</span>
@@ -121,17 +118,6 @@
             @empty
                 <div class="p-4 text-center text-muted">Belum ada mutasi.</div>
             @endforelse
-        </div>
-    </div>
-    <div class="col-lg-5">
-        <div class="card h-100">
-            <div class="card-header">Aksi cepat</div>
-            <div class="card-body quick d-grid gap-2" style="grid-template-columns: 1fr 1fr">
-                <a href="{{ route('admin.materials.create') }}"><i class="bi bi-plus-circle"></i> Tambah bahan</a>
-                <a href="{{ route('admin.stock.create') }}"><i class="bi bi-arrow-left-right"></i> Catat mutasi</a>
-                <a href="{{ route('admin.materials.export') }}"><i class="bi bi-file-earmark-excel"></i> Ekspor Excel</a>
-                <a href="{{ route('admin.materials.export-pdf') }}"><i class="bi bi-file-earmark-pdf"></i> Ekspor PDF</a>
-            </div>
         </div>
     </div>
 </div>
