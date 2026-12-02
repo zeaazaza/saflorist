@@ -64,6 +64,8 @@ class CustomOrderController extends Controller
     public function show(Order $order)
     {
         $order->load('customRequest');
-        return view('orders.show', compact('order'));
+        $items = DB::table('order_items')->where('order_id', $order->id)->get();
+
+        return view('orders.show', compact('order', 'items'));
     }
 }

@@ -19,6 +19,11 @@
         .meta { color:var(--muted); font-size:.9rem; }
         .form-control:focus,.form-select:focus { border-color:var(--rose); box-shadow:0 0 0 .2rem rgba(201,102,122,.2); }
         .form-check-input:checked { background-color:var(--rose); border-color:var(--rose); }
+        .btn-saf { background: linear-gradient(135deg, #D36B7A 0%, #c25a69 100%); color: #fff; border: 0; border-radius: 10px; padding: 10px 22px; font-weight: 600; box-shadow: 0 4px 15px rgba(211,107,122,.3); transition: all .3s; }
+        .btn-saf:hover { color: #fff; transform: translateY(-2px); }
+        .btn-outline-saf { border: 1px solid #D36B7A; color: #D36B7A; border-radius: 10px; background: #fff; }
+        .btn-outline-saf:hover { background: #D36B7A; color: #fff; }
+        .card-saf { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 6px 24px rgba(211,107,122,.15); }
     </style>
     @stack('head')
 </head>
