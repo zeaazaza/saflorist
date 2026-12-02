@@ -1,6 +1,7 @@
 @extends('layouts.saflorist')
 
 @section('title', 'Permintaan Custom')
+@section('heading', 'Pesan Buket Custom')
 
 @section('content')
 @php
@@ -13,8 +14,8 @@
     ];
 @endphp
 
-<div class="card-saf">
-    <h3 class="mb-4">Pesan Buket Custom</h3>
+<div class="card">
+    <div class="card-body p-4">
 
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -66,11 +67,12 @@
 
         <div class="alert alert-light border">
             Estimasi biaya tambahan: <strong id="estimate">Rp0</strong>
-            <div class="small text-muted-saf">Harga dasar dan harga akhir ditetapkan oleh admin.</div>
+            <div class="small meta">Harga dasar dan harga akhir ditetapkan oleh admin.</div>
         </div>
 
-        <button class="btn btn-saf">Kirim Permintaan</button>
+        <button class="btn btn-rose px-4 py-2">Kirim Permintaan</button>
     </form>
+    </div>
 </div>
 
 <script>

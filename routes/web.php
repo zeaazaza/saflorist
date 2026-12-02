@@ -53,6 +53,7 @@ Route::post('/payment/notification', [PaymentNotificationController::class, 'han
 #anggota 2: logout, request custom, checkout, riwayat, profil (wajib login)
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/paket/{package}/beli', [PackageController::class, 'buy'])->name('packages.buy');
 
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
