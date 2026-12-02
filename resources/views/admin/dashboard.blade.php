@@ -2,6 +2,10 @@
 @section('title', 'Dashboard')
 
 @section('content')
+{{-- Transisi tirai bunga setelah login (hanya jalan sekali setelah login) --}}
+<link rel="stylesheet" href="{{ asset('css/flower-curtain.css') }}">
+<script src="{{ asset('js/flower-curtain.js') }}"></script>
+
 <style>
     .dash-hero { background: linear-gradient(120deg, var(--sf-pink-soft), #fff); border-radius: 24px; padding: 28px 32px; position: relative; overflow: hidden; }
     .dash-hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 230px; height: 230px; border-radius: 50%; background: var(--sf-pink-mid); opacity: .5; }
