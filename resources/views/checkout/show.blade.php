@@ -1,4 +1,4 @@
-@extends('layouts.pembayaran')
+@extends('layouts.saflorist')
 @section('title', 'Pembayaran dan Pengambilan')
 @section('content')
 <div class="card-saf">
