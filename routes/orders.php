@@ -20,5 +20,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('pesanan/{order}/status', [OrderController::class, 'status'])->name('orders.status');
     Route::patch('pesanan/{order}/harga', [OrderController::class, 'price'])->name('orders.price');
+    Route::post('pesanan/{order}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
     Route::patch('pesanan/{order}/substitusi', [OrderController::class, 'substitute'])->name('orders.suggest');
 });
