@@ -86,6 +86,7 @@
             --bs-btn-hover-bg: var(--sf-gold-dark); --bs-btn-hover-border-color: var(--sf-gold-dark); --bs-btn-hover-color: #fff; }
         .btn-link { color: var(--sf-pink-dark); text-decoration: none; }
     </style>
+    @stack('styles')
 </head>
 <body>
 <div class="sf-shell">
@@ -94,7 +95,7 @@
 
         <div class="sf-label">Menu</div>
         <nav class="sf-nav">
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i> Beranda</a>
             <a href="{{ route('admin.materials.index') }}" class="{{ request()->routeIs('admin.materials.*') ? 'active' : '' }}"><i class="bi bi-flower1"></i> Bahan</a>
             <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi stok</a>
             @if (Route::has('admin.orders.index'))
@@ -138,5 +139,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@stack('scripts')
 </body>
 </html>

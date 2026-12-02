@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         'admin' => \App\Http\Middleware\AdminOnly::class,
     ]);
     $middleware->validateCsrfTokens(except: [
-        'payment/notification',
+        'midtrans/notification',
     ]);
 })
     ->withExceptions(function (Exceptions $exceptions): void {

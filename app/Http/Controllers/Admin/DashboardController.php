@@ -27,11 +27,11 @@ class DashboardController extends Controller
 
         $labels = $days->map(fn ($d) => $d->format('d M'))->all();
         $masuk  = $days->map(fn ($d) => (int) $rows->where('d', $d->toDateString())->where('type', 'masuk')->sum('total'))->all();
-        $keluar = $days->map(fn ($d) => (int) $rows->where('d', $d->toDateString())->whereIn('type', ['keluar', 'dibuang'])->sum('total'))->all();
-
+        $keluar  = $days->map(fn ($d) => (int) $rows->where('d', $d->toDateString())->where('type', 'keluar')->sum('total'))->all();
+        $dibuang = $days->map(fn ($d) => (int) $rows->where('d', $d->toDateString())->where('type', 'dibuang')->sum('total'))->all();
         return view('admin.dashboard', compact(
             'totalMaterials', 'lowCount', 'emptyCount', 'needRestock', 'recent',
-            'labels', 'masuk', 'keluar'
+            'labels', 'masuk', 'keluar', 'dibuang'
         ));
     }
 }

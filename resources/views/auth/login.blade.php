@@ -11,9 +11,9 @@
 
     <style>
         :root {
-            --primary-pink: #D36B7A; 
-            --light-pink: #FDF5F6;   
-            --dark-green: #2C4C3B;   
+            --primary-pink: #D36B7A;
+            --light-pink: #FDF5F6;
+            --dark-green: #2C4C3B;
             --text-gray: #6c757d;
         }
 
@@ -22,7 +22,7 @@
             background-color: var(--light-pink);
             height: 100vh;
             margin: 0;
-            overflow: hidden; /* Mencegah scroll di desktop */
+            overflow: hidden;
         }
 
         /* --- LAYOUT KIRI (GAMBAR) --- */
@@ -76,7 +76,6 @@
 
         /* --- LAYOUT KANAN (FORM) --- */
         .login-right {
-            /* Gradasi tegas */
             background: linear-gradient(135deg, #ffffff 0%, #FCE8EB 50%, #F5C8D0 100%);
             height: 100vh;
             display: flex;
@@ -86,17 +85,12 @@
             padding: 2rem;
             position: relative;
             z-index: 10;
-            overflow: hidden; 
-            
-            /* PERBAIKAN: Menghapus border-radius agar menyatu dengan panel kiri */
+            overflow: hidden;
             border-top-left-radius: 0;
             border-bottom-left-radius: 0;
-            
-            /* Opsional: Tambahkan bayangan tipis di sisi kiri untuk efek dimensi */
-            box-shadow: -5px 0 15px rgba(0,0,0,0.05); 
+            box-shadow: -5px 0 15px rgba(0,0,0,0.05);
         }
 
-        /* EFEK DEKORATIF: Lingkaran Cahaya */
         .login-right::before {
             content: '';
             position: absolute;
@@ -104,7 +98,7 @@
             right: -100px;
             width: 450px;
             height: 450px;
-            background: rgba(211, 107, 122, 0.25); 
+            background: rgba(211, 107, 122, 0.25);
             border-radius: 50%;
             filter: blur(90px);
             z-index: -1;
@@ -117,7 +111,7 @@
             left: -100px;
             width: 400px;
             height: 400px;
-            background: rgba(44, 76, 59, 0.1); 
+            background: rgba(44, 76, 59, 0.1);
             border-radius: 50%;
             filter: blur(80px);
             z-index: -1;
@@ -130,20 +124,16 @@
             z-index: 2;
         }
 
-        /* --- STYLING LOGO (SANGAT PENTING) --- */
         .brand-logo {
             text-align: center;
             margin-bottom: 2rem;
         }
 
         .brand-logo img {
-            /* Perbesar ukuran logo */
-            max-width: 160px; 
+            max-width: 160px;
             width: 100%;
             height: auto;
-            /* Trik agar kotak putih pada logo menghilang */
-            mix-blend-mode: multiply; 
-            /* Memberikan bayangan halus agar logo terlihat menyatu */
+            mix-blend-mode: multiply;
             filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.05));
             margin-bottom: 5px;
         }
@@ -169,7 +159,7 @@
             border-radius: 10px;
             padding: 12px 15px 12px 45px;
             border: 1px solid #e0e0e0;
-            background-color: #ffffff; 
+            background-color: #ffffff;
             transition: all 0.3s;
         }
 
@@ -184,6 +174,26 @@
             border-right: none;
             border-radius: 10px 0 0 10px;
             color: var(--text-gray);
+        }
+
+        /* --- STYLING IKON MATA PASSWORD --- */
+        .toggle-password {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary-pink);
+        }
+
+        /* Memastikan input password tidak tertutup ikon mata */
+        .password-input {
+            padding-right: 45px !important;
         }
 
         .form-label {
@@ -255,28 +265,36 @@
                 background: linear-gradient(135deg, #ffffff 0%, #FCE8EB 50%, #F5C8D0 100%);
             }
             .brand-logo img {
-                max-width: 140px; /* Sedikit lebih kecil di HP */
+                max-width: 140px;
             }
         }
     </style>
 </head>
 <body>
 
+    <!-- ======================= SPLASH SCREEN (hanya satu) ======================= -->
     <div id="splash-screen">
+        <div class="splash-glow"></div>
+        <div id="corner-decor"></div>
+        <div id="bloom-rings"></div>
+        <div id="petals-container"></div>
+
         <div class="splash-content">
             <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist Logo" class="splash-logo">
+            <div class="splash-loader"><span></span></div>
         </div>
     </div>
+    <!-- ========================================================================== -->
 
     <div class="container-fluid p-0">
         <div class="row g-0">
-            
+
             <div class="col-md-6 d-none d-md-flex login-left">
                 <div>
                     <h1>Say It Better<br>With Flowers</h1>
                     <p>Beautiful blooms for every occasion. Handcrafted with love, delivered with care dari Saflorist Kediri.</p>
                 </div>
-                
+
                 <div class="feature-badges">
                     <div class="feature-badge">
                         <i class="fa-solid fa-truck-fast"></i>
@@ -295,9 +313,8 @@
 
             <div class="col-md-6 login-right">
                 <div class="login-form-container">
-                    
+
                     <div class="brand-logo">
-                        <!-- Pastikan file gambar adalah PNG transparan -->
                         <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist Logo">
                     </div>
 
@@ -323,7 +340,10 @@
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
+                                <input type="password" class="form-control password-input @error('password') is-invalid @enderror" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
+                                <span class="input-group-text toggle-password" id="togglePassword">
+                                    <i class="fa-regular fa-eye-slash" id="eyeIcon"></i>
+                                </span>
                             </div>
                             @error('password')
                                 <span class="text-danger small mt-1 d-block">{{ $message }}</span>
@@ -363,6 +383,31 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SCRIPT UNTUK FITUR LIHAT PASSWORD -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const togglePassword = document.querySelector('#togglePassword');
+            const passwordInput = document.querySelector('#password');
+            const eyeIcon = document.querySelector('#eyeIcon');
+
+            togglePassword.addEventListener('click', function () {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                if (type === 'text') {
+                    eyeIcon.classList.remove('fa-eye-slash');
+                    eyeIcon.classList.add('fa-eye');
+                } else {
+                    eyeIcon.classList.remove('fa-eye');
+                    eyeIcon.classList.add('fa-eye-slash');
+                }
+            });
+        });
+    </script>
+
+    <!-- SPLASH SCRIPT: cukup dipanggil SEKALI -->
     <script src="{{ asset('js/splash.js') }}"></script>
+
 </body>
 </html>

@@ -75,7 +75,6 @@
 
         /* --- LAYOUT KANAN (FORM) --- */
         .register-right {
-            /* Gradasi tegas sama seperti login */
             background: linear-gradient(135deg, #ffffff 0%, #FCE8EB 50%, #F5C8D0 100%);
             height: 100vh;
             display: flex;
@@ -85,9 +84,7 @@
             padding: 2rem;
             position: relative;
             z-index: 10;
-            overflow-y: auto; /* Bisa discroll jika layar pendek */
-            
-            /* Menyatu dengan panel kiri */
+            overflow-y: auto; 
             border-top-left-radius: 0;
             border-bottom-left-radius: 0;
             box-shadow: -5px 0 15px rgba(0,0,0,0.05); 
@@ -137,7 +134,7 @@
             max-width: 160px; 
             width: 100%;
             height: auto;
-            mix-blend-mode: multiply; /* Menghilangkan background putih logo */
+            mix-blend-mode: multiply; 
             filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.05));
             margin-bottom: 5px;
         }
@@ -178,6 +175,25 @@
             border-right: none;
             border-radius: 10px 0 0 10px;
             color: var(--text-gray);
+        }
+
+        /* --- STYLING IKON MATA PASSWORD --- */
+        .toggle-password {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary-pink);
+        }
+
+        .password-input {
+            padding-right: 45px !important;
         }
 
         .form-label {
@@ -310,19 +326,27 @@
                             </div>
                         </div>
 
+                        <!-- Password Utama -->
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required placeholder="Minimal 8 karakter">
+                                <input type="password" class="form-control password-input @error('password') is-invalid @enderror" id="password" name="password" required placeholder="Minimal 8 karakter">
+                                <span class="input-group-text toggle-password" id="togglePassword">
+                                    <i class="fa-regular fa-eye-slash" id="eyeIcon"></i>
+                                </span>
                             </div>
                         </div>
 
+                        <!-- Konfirmasi Password -->
                         <div class="mb-4">
                             <label for="password-confirm" class="form-label">Konfirmasi Password</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
-                                <input type="password" class="form-control" id="password-confirm" name="password_confirmation" required placeholder="Ulangi password">
+                                <input type="password" class="form-control password-input" id="password-confirm" name="password_confirmation" required placeholder="Ulangi password">
+                                <span class="input-group-text toggle-password" id="togglePasswordConfirm">
+                                    <i class="fa-regular fa-eye-slash" id="eyeIconConfirm"></i>
+                                </span>
                             </div>
                         </div>
 
@@ -343,5 +367,48 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SCRIPT UNTUK FITUR LIHAT PASSWORD (2 KOLOM) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // --- 1. Untuk Password Utama ---
+            const togglePassword = document.querySelector('#togglePassword');
+            const passwordInput = document.querySelector('#password');
+            const eyeIcon = document.querySelector('#eyeIcon');
+
+            togglePassword.addEventListener('click', function (e) {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                if (type === 'text') {
+                    eyeIcon.classList.remove('fa-eye-slash');
+                    eyeIcon.classList.add('fa-eye');
+                } else {
+                    eyeIcon.classList.remove('fa-eye');
+                    eyeIcon.classList.add('fa-eye-slash');
+                }
+            });
+
+            // --- 2. Untuk Konfirmasi Password ---
+            const togglePasswordConfirm = document.querySelector('#togglePasswordConfirm');
+            const passwordConfirmInput = document.querySelector('#password-confirm');
+            const eyeIconConfirm = document.querySelector('#eyeIconConfirm');
+
+            togglePasswordConfirm.addEventListener('click', function (e) {
+                const type = passwordConfirmInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordConfirmInput.setAttribute('type', type);
+                
+                if (type === 'text') {
+                    eyeIconConfirm.classList.remove('fa-eye-slash');
+                    eyeIconConfirm.classList.add('fa-eye');
+                } else {
+                    eyeIconConfirm.classList.remove('fa-eye');
+                    eyeIconConfirm.classList.add('fa-eye-slash');
+                }
+            });
+
+        });
+    </script>
 </body>
 </html>

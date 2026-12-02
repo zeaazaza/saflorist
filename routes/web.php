@@ -3,8 +3,6 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\TesBayarController;
-use App\Http\Controllers\PaymentNotificationController;
 
 #anggota 2
 use App\Http\Controllers\CustomOrderController;
@@ -21,6 +19,10 @@ use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MaterialController;
 use App\Http\Controllers\Admin\StockMovementController;
+
+#anggota 5
+use App\Http\Controllers\TesBayarController;
+use App\Http\Controllers\MidtransController;
 
 #anggota 2: halaman awal (pengunjung ke daftar, yang sudah login ke paket)
 Route::get('/', function () {
@@ -46,13 +48,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar', [AuthController::class, 'register']);
 });
 
-#anggota 5: pembayaran
-Route::get('/tes-bayar', [TesBayarController::class, 'index']);
-Route::post('/payment/notification', [PaymentNotificationController::class, 'handle']);
-
 #anggota 2: logout, request custom, checkout, riwayat, profil (wajib login)
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/paket/{package}/beli', [PackageController::class, 'buy'])->name('packages.buy');
 
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
@@ -88,3 +87,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 #anggota 3: kode pesanan, tracking, admin pesanan
 require __DIR__.'/orders.php';
+
+#anggota 5: pembayaran
+Route::get('/tes-bayar', [TesBayarController::class, 'index']);
+Route::middleware('auth')->get('/bayar/{order}', [TesBayarController::class, 'show'])->name('payment.show');
+Route::post('/midtrans/notification', [MidtransController::class, 'notification']);

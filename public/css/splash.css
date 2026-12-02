@@ -1,44 +1,247 @@
 /* public/css/splash.css */
 #splash-screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: #FDF5F6; /* Warna background pink sangat muda */
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #FDF5F6 42%, #F9DCE2 100%);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 9999;
-    transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+    overflow: hidden;
+    transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out, transform 0.9s ease-in-out;
 }
 
-.splash-content {
-    text-align: center;
-    animation: scaleIn 1.5s ease-out forwards;
-}
-
-.splash-logo {
-    /* PERBESAR UKURAN LOGO DI SINI */
-    max-width: 280px; 
-    width: 100%;
-    height: auto;
-    /* Tambahkan bayangan tipis agar logo pink menonjol di background pink */
-    filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.15)); 
-    margin-bottom: 20px;
-}
-
-.splash-text {
-    display: none; /* Sembunyikan teks tambahan karena teks sudah ada di dalam gambar logo */
-}
-
-.splash-hidden {
+#splash-screen.splash-hidden {
     opacity: 0;
     visibility: hidden;
+    transform: scale(1.04);
 }
 
-@keyframes scaleIn {
-    0% { transform: scale(0.8); opacity: 0; }
-    50% { transform: scale(1.05); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
+/* ---------- Cahaya lembut di belakang logo ---------- */
+.splash-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(211, 107, 122, 0.28) 0%, rgba(211, 107, 122, 0) 68%);
+    animation: glowPulse 3.2s ease-in-out infinite;
+    z-index: 1;
+}
+
+/* ---------- Konten logo ---------- */
+.splash-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    animation: logoIn 1.4s cubic-bezier(.2, .8, .2, 1) 0.2s both;
+}
+
+/* Logo dibingkai lingkaran supaya kotak putihnya tampak disengaja */
+.splash-logo {
+    display: block;
+    width: 230px;
+    height: 230px;
+    object-fit: cover;
+    margin: 0 auto 26px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.75),
+        0 0 0 9px rgba(211, 107, 122, 0.35),
+        0 20px 50px rgba(211, 107, 122, 0.30);
+    animation:
+        logoFloat 4s ease-in-out 1.6s infinite,
+        ringPulse 3s ease-in-out 1.4s infinite;
+}
+
+.splash-loader {
+    width: 120px;
+    height: 3px;
+    margin: 0 auto;
+    border-radius: 3px;
+    background: rgba(211, 107, 122, 0.2);
+    overflow: hidden;
+}
+
+.splash-loader span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #F5C8D0, #D36B7A);
+    animation: loadBar 3s ease-in-out forwards;
+}
+
+/* ---------- Cincin kelopak yang mekar mengelilingi logo ---------- */
+#bloom-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    z-index: 5;
+}
+
+.bloom-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+}
+
+.bloom-ring.inner { animation: spinCW 60s linear infinite; }
+.bloom-ring.outer { animation: spinCCW 80s linear infinite; }
+
+.bloom-petal {
+    position: absolute;
+    left: calc(var(--w) / -2);
+    top: calc(var(--h) / -2);
+    width: var(--w);
+    height: var(--h);
+    background: linear-gradient(to top, var(--c1), var(--c2));
+    border-radius: 50% 50% 50% 50% / 75% 75% 25% 25%;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    animation: bloomOut 1.6s cubic-bezier(.2, .9, .25, 1) var(--delay) forwards;
+}
+
+/* ---------- Hiasan sudut (kipas kelopak) ---------- */
+#corner-decor { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+.corner {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+.corner.tl { top: 0; left: 0; }
+.corner.tr { top: 0; right: 0; }
+.corner.bl { bottom: 0; left: 0; }
+.corner.br { bottom: 0; right: 0; }
+
+.corner-petal {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--w) / -2);
+    width: var(--w);
+    height: var(--len);
+    background: linear-gradient(to top, var(--c1), var(--c2));
+    border-radius: 50% 50% 50% 50% / 85% 85% 15% 15%;
+    transform-origin: 50% 100%;
+    transform: rotate(var(--angle)) scaleY(0);
+    opacity: 0;
+    animation:
+        petalGrow 1.4s cubic-bezier(.2, .9, .25, 1) var(--delay) forwards,
+        petalSway 4.5s ease-in-out calc(var(--delay) + 1.4s) infinite alternate;
+}
+
+/* ---------- Kelopak jatuh ---------- */
+#petals-container { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+.petal {
+    position: absolute;
+    top: -40px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    border-radius: 100% 0 100% 0;
+    opacity: 0;
+    animation: fall linear infinite;
+    will-change: transform, opacity;
+}
+
+/* ---------- Kilau kecil ---------- */
+.sparkle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 2px rgba(211, 107, 122, 0.55);
+    opacity: 0;
+    z-index: 4;
+    animation: twinkle ease-in-out infinite;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes logoIn {
+    0%   { transform: scale(0.8) translateY(14px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+@keyframes ringPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 0 8px rgba(255, 255, 255, 0.75),
+            0 0 0 9px rgba(211, 107, 122, 0.35),
+            0 20px 50px rgba(211, 107, 122, 0.30);
+    }
+    50% {
+        box-shadow:
+            0 0 0 14px rgba(255, 255, 255, 0.55),
+            0 0 0 15px rgba(211, 107, 122, 0.20),
+            0 24px 60px rgba(211, 107, 122, 0.38);
+    }
+}
+@keyframes glowPulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.7; }
+    50%      { transform: scale(1.1); opacity: 1; }
+}
+@keyframes loadBar {
+    0%   { width: 0; }
+    100% { width: 100%; }
+}
+@keyframes bloomOut {
+    0% {
+        transform: rotate(var(--angle)) translateY(0) scale(0);
+        opacity: 0;
+    }
+    60% { opacity: var(--op); }
+    100% {
+        transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) scale(1);
+        opacity: var(--op);
+    }
+}
+@keyframes spinCW  { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+@keyframes petalGrow {
+    0%   { transform: rotate(var(--angle)) scaleY(0); opacity: 0; }
+    100% { transform: rotate(var(--angle)) scaleY(1); opacity: var(--op); }
+}
+@keyframes petalSway {
+    0%   { transform: rotate(var(--angle)) scaleY(1); }
+    100% { transform: rotate(calc(var(--angle) + var(--sway))) scaleY(1.04); }
+}
+
+@keyframes fall {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg);
+        opacity: 0;
+    }
+    10% { opacity: 0.9; }
+    50% {
+        transform: translate3d(calc(var(--drift) * -0.6), 55vh, 0) rotate(calc(var(--spin) * 0.5)) rotateX(180deg);
+    }
+    100% {
+        transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)) rotateX(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.4); }
+    50%      { opacity: 1; transform: scale(1.2); }
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 768px) {
+    #bloom-rings { transform: scale(0.62); }
+    .splash-glow { width: 360px; height: 360px; }
+    .splash-logo { width: 180px; height: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .petal, .sparkle, .bloom-ring, .splash-glow, .splash-logo { animation: none !important; }
 }

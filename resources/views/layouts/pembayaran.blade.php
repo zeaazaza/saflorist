@@ -140,6 +140,24 @@
             color: var(--text-gray);
             font-size: 0.85rem;
         }
+
+                /* ===== Tambahan halaman pembayaran ===== */
+        .card-saflorist {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.06);
+        }
+        .pay-summary {
+            background: var(--dark-green);
+            color: #fff;
+            border-radius: 20px;
+            padding: 20px 24px;
+        }
+        .btn-pay {
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(var(--pink-rgb), .35);
+        }
+
     </style>
 
     @stack('styles')
