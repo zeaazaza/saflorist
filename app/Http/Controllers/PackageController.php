@@ -7,6 +7,7 @@ use App\Models\Package;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class PackageController extends Controller
 {
@@ -29,7 +30,7 @@ class PackageController extends Controller
         $order = DB::transaction(function () use ($package, $qty, $total) {
             $order = Order::create([
                 'code'            => 'SF-' . strtoupper(Str::random(8)),
-                'user_id'         => auth()->id(),
+                'user_id'         => Auth::id(),
                 'order_type'      => 'package',
                 'price_confirmed' => true,
                 'total'           => $total,
