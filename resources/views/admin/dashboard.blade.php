@@ -61,6 +61,13 @@
     $icon = ['masuk' => 'bi-arrow-down-circle', 'keluar' => 'bi-arrow-up-circle', 'dibuang' => 'bi-trash3'];
 @endphp
 
+{{-- Judul halaman --}}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 px-1">
+    <div>
+        <h1 class="h3 mb-1">Beranda</h1>
+    </div>
+</div>
+
 {{-- Sambutan --}}
 <div class="hero mb-4">
     <i class="bi bi-flower1 fl" style="right: 70px; top: 24px; font-size: 5.5rem; transform: rotate(14deg)"></i>
@@ -127,7 +134,8 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card h-100 tri-card">
+        <div class=
+        "card h-100 tri-card">
             <div class="card-header">Perlu restok</div>
             <div class="scroll">
                 @forelse ($needRestock as $m)

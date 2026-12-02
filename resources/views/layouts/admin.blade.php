@@ -137,6 +137,58 @@
             --bs-btn-hover-bg: #ecd48c; --bs-btn-hover-border-color: #ecd48c; --bs-btn-hover-color: #4f3c0e; }
         .btn-link { color: var(--sf-pink-dark); text-decoration: none; }
 
+
+    /* TOMBOL ADMIN: SERAGAM SEPERTI CATAT MUTASI */
+        .sf-content .btn:not(.btn-link) {
+            color: #fff !important;
+            background: linear-gradient(135deg, #de8294 0%, #b24a5c 100%) !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            box-shadow: 0 6px 16px rgba(178, 74, 92, .32) !important;
+            font-weight: 700;
+            letter-spacing: .3px;
+            transition: all .25s ease;
+        }
+
+        /* Hover */
+        .sf-content .btn:not(.btn-link):hover,
+        .sf-content .btn:not(.btn-link):focus-visible {
+            color: #fff !important;
+            background: linear-gradient(135deg, #d2697d 0%, #8e2a3b 100%) !important;
+            border: 0 !important;
+            box-shadow: 0 8px 20px rgba(142, 42, 59, .35) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Saat diklik */
+        .sf-content .btn:not(.btn-link):active {
+            color: #fff !important;
+            background: linear-gradient(135deg, #d2697d 0%, #8e2a3b 100%) !important;
+            border: 0 !important;
+            transform: scale(.96);
+            animation: sfButtonGoyang .3s ease;
+        }
+
+        @keyframes sfButtonGoyang {
+            0%, 100% { transform: rotate(0deg) scale(.96); }
+            25%      { transform: rotate(-2deg) scale(.96); }
+            75%      { transform: rotate(2deg) scale(.96); }
+        }
+
+        /* Judul kolom tabel rata tengah */
+        .sf-content .table thead th {
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+
+        /* Hormati pengaturan pengguna yang mengurangi animasi */
+        @media (prefers-reduced-motion: reduce) {
+            .sf-content .btn:not(.btn-link) {
+                transition: none;
+                animation: none !important;
+            }
+        }
+
         /* komponen beranda */
         .bd-card { background: linear-gradient(135deg, #fff 0%, #fde8e8 100%); border: 2px solid #fff; box-shadow: 0 12px 32px rgba(178,74,92,.13); }
         .row > div:nth-child(1) > .bd-card { background: linear-gradient(135deg, #fff 0%, #eef1d9 100%); box-shadow: 0 12px 32px rgba(91,107,48,.14); }
@@ -178,7 +230,7 @@
         <nav class="sf-nav">
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i> Beranda</a>
             <a href="{{ route('admin.materials.index') }}" class="{{ request()->routeIs('admin.materials.*') ? 'active' : '' }}"><i class="bi bi-flower1"></i> Bahan</a>
-            <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi stok</a>
+           <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>   
             @if (Route::has('admin.orders.index'))
                 <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="bi bi-bag-heart"></i> Pesanan</a>
             @endif
