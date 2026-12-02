@@ -1,0 +1,72 @@
+/* Latar bunga + lapisan gelap, HANYA untuk halaman pesanan.
+   Aktif bila <body class="bg-bunga">. Halaman tanpa kelas itu tidak berubah sama sekali.
+   Pasang SETELAH css lain:  <link href="{{ asset('css/bg.css') }}" rel="stylesheet">
+   Atur gelap-terangnya lewat --dim-top / --dim-bottom (0 = tanpa lapisan, 1 = hitam penuh). */
+.bg-bunga {
+    --bg-img: url("../images/bunga.png");
+    --dim-top: 0.74;
+    --dim-bottom: 0.86;
+    background: transparent !important;
+}
+
+/* Latar tetap (pseudo-element, bukan background-attachment, supaya mulus di iPhone/Android) */
+.bg-bunga::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(43, 20, 30, var(--dim-top)),
+            rgba(43, 20, 30, var(--dim-bottom))
+        ),
+        var(--bg-img) center/cover no-repeat;
+    transform: translateZ(0);
+}
+
+/* Sidebar admin & bar atas pembeli: sedikit transparan agar menyatu dengan latar */
+.bg-bunga .sidebar {
+    background: rgba(91, 42, 60, 0.9) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.bg-bunga .sp-bar {
+    background: rgba(91, 42, 60, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Teks yang langsung berada di atas latar (di luar kartu putih) dibuat terang */
+.bg-bunga .page-head h1,
+.bg-bunga .page-head h2,
+.bg-bunga .topbar-m .display-font {
+    color: #fff8f3;
+}
+.bg-bunga .page-head p,
+.bg-bunga .page-head .text-secondary {
+    color: rgba(255, 248, 243, 0.78) !important;
+}
+.bg-bunga .page-head a {
+    color: #f6c7d5;
+}
+.bg-bunga .eyebrow {
+    color: #f2a9bf;
+}
+
+/* Kartu tetap putih; bayangan lebih dalam di atas latar gelap */
+.bg-bunga .card-s,
+.bg-bunga .sp-card,
+.bg-bunga .oc {
+    box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+}
+.bg-bunga .tabs {
+    box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-bunga::before {
+        transform: none;
+    }
+}
