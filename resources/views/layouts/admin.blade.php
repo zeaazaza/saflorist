@@ -86,6 +86,7 @@
             --bs-btn-hover-bg: var(--sf-gold-dark); --bs-btn-hover-border-color: var(--sf-gold-dark); --bs-btn-hover-color: #fff; }
         .btn-link { color: var(--sf-pink-dark); text-decoration: none; }
     </style>
+    @stack('styles')
 </head>
 <body>
 <div class="sf-shell">
@@ -138,5 +139,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@stack('scripts')
 </body>
 </html>
