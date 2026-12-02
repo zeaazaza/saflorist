@@ -28,12 +28,12 @@
     .ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex: none; }
     .ic-masuk { background: var(--sf-green-soft); color: var(--sf-green); }
     .ic-keluar { background: var(--sf-pink-soft); color: var(--sf-pink-dark); }
-    .ic-dibuang { background: #f3dede; color: #a33; }
+    .ic-dibuang { background: var(--sf-gold-soft); color: #7a5c1f; }
 </style>
 
 @php
     $jam   = now()->hour;
-    $salam = $jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : ($jam < 18 ? 'sore' : 'malam'));
+    $salam = $jam < 11 ? 'Pagi' : ($jam < 15 ? 'Siang' : ($jam < 18 ? 'Sore' : 'Malam'));
     $perluRestok = $lowCount + $emptyCount;
     $icon = ['masuk' => 'bi-arrow-down-circle', 'keluar' => 'bi-arrow-up-circle', 'dibuang' => 'bi-trash3'];
 @endphp
@@ -42,26 +42,27 @@
     <div class="position-relative" style="z-index: 1">
         <div class="small text-muted mb-1">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
         <h1 class="mb-2">Selamat {{ $salam }}, {{ auth()->user()->name ?? 'Admin' }}</h1>
-        <p class="text-muted mb-3">{{ $perluRestok > 0 ? "Ada {$perluRestok} bahan yang perlu direstok." : 'Semua stok bahan aman hari ini.' }}</p>
+        <p class="text-muted mb-3">{{ $perluRestok > 0 ? "Ada {$perluRestok} bahan yang perlu direstok." : 'Semua Stok Bahan Aman Hari Ini.' }}</p>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('admin.stock.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Catat mutasi</a>
-            <a href="{{ route('admin.materials.create') }}" class="btn btn-outline-primary">Tambah bahan</a>
+            <a href="{{ route('admin.materials.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah bahan</a>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3"><div class="stat s-green"><i class="bi bi-flower1"></i>
-        <div class="lbl">Total bahan</div><div class="num">{{ $totalMaterials }}</div></div></div>
+        <div class="lbl">Total Bahan</div><div class="num">{{ $totalMaterials }}</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat s-gold"><i class="bi bi-exclamation-triangle"></i>
-        <div class="lbl">Stok menipis</div><div class="num">{{ $lowCount }}</div></div></div>
+        <div class="lbl">Stok Menipis</div><div class="num">{{ $lowCount }}</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat s-pink"><i class="bi bi-x-circle"></i>
-        <div class="lbl">Stok habis</div><div class="num">{{ $emptyCount }}</div></div></div>
+        <div class="lbl">Stok Habis</div><div class="num">{{ $emptyCount }}</div></div></div>
     <div class="col-6 col-xl-3"><div class="stat s-dark"><i class="bi bi-activity"></i>
-        <div class="lbl mb-1">7 hari terakhir</div>
-        <div class="d-flex gap-4">
-            <div><div class="num fs-2">{{ array_sum($masuk) }}</div><small>masuk</small></div>
-            <div><div class="num fs-2">{{ array_sum($keluar) }}</div><small>keluar</small></div>
+        <div class="lbl mb-1">7 Hari Terakhir</div>
+        <div class="d-flex gap-3">
+            <div><div class="num fs-3">{{ array_sum($masuk) }}</div><small>masuk</small></div>
+            <div><div class="num fs-3">{{ array_sum($keluar) }}</div><small>keluar</small></div>
+            <div><div class="num fs-3">{{ array_sum($dibuang) }}</div><small>dibuang</small></div>
         </div></div></div>
 </div>
 
@@ -69,7 +70,7 @@
     <div class="col-lg-8">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Pergerakan stok 7 hari terakhir</span>
+                <span>Pergerakan Stok 7 Hari Terakhir</span>
                 <a href="{{ route('admin.stock.index') }}" class="small">Lihat riwayat</a>
             </div>
             <div class="card-body"><canvas id="stockChart" height="120"></canvas></div>
@@ -102,7 +103,7 @@
 </div>
 
 <div class="row g-3">
-    <div class="col-lg-12">
+    <div class="col-12">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>Mutasi terbaru</span>
@@ -134,8 +135,9 @@
         data: {
             labels: @json($labels),
             datasets: [
-                { label: 'Masuk', data: @json($masuk), backgroundColor: '#2C4C3B', borderRadius: 8, barPercentage: .6 },
-                { label: 'Keluar / dibuang', data: @json($keluar), backgroundColor: '#D36B7A', borderRadius: 8, barPercentage: .6 },
+                { label: 'Masuk',   data: @json($masuk),   backgroundColor: '#2C4C3B', borderRadius: 8, barPercentage: .7 },
+                { label: 'Keluar',  data: @json($keluar),  backgroundColor: '#D36B7A', borderRadius: 8, barPercentage: .7 },
+                { label: 'Dibuang', data: @json($dibuang), backgroundColor: '#E0BD6B', borderRadius: 8, barPercentage: .7 },
             ],
         },
         options: {
