@@ -89,6 +89,5 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 require __DIR__.'/orders.php';
 
 #anggota 5: pembayaran
-Route::get('/tes-bayar', [TesBayarController::class, 'index']);
 Route::middleware('auth')->get('/bayar/{order}', [TesBayarController::class, 'show'])->name('payment.show');
 Route::post('/midtrans/notification', [MidtransController::class, 'notification']);
