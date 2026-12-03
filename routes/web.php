@@ -34,9 +34,11 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-#tujuan setelah login (dipakai AuthController lewat route('home'))
+#tujuan setelah login (dipakai AuthController lewat route('home')): admin ke dashboard, pelanggan ke katalog
 Route::get('/beranda', function () {
-    return redirect()->route('shop.catalog');
+    return Auth::check() && Auth::user()->role === 'admin'
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('shop.catalog');
 })->name('home');
 
 #katalog produk per kategori (ShopController)
@@ -64,7 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
 
     Route::get('/catalog/{product:slug}/pesan', [ProductOrderController::class, 'create'])->name('shop.order.create');
-Route::post('/catalog/{product:slug}/pesan', [ProductOrderController::class, 'store'])->name('shop.order.store');
+    Route::post('/catalog/{product:slug}/pesan', [ProductOrderController::class, 'store'])->name('shop.order.store');
 
     Route::get('/checkout/{order}', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout/{order}', [CheckoutController::class, 'store'])->name('checkout.store');
