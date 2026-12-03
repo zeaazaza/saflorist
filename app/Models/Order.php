@@ -24,4 +24,9 @@ class Order extends Model
     {
         return $this->hasMany(Payment::class)->latest();
     }
+
+    public function logs()
+    {
+        return $this->hasMany(OrderStatusLog::class)->latest('id');
+    }
 }
