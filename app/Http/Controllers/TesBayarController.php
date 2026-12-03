@@ -48,6 +48,7 @@ class TesBayarController extends Controller
     public function show(Order $order)
     {
         abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->price_confirmed, 403, 'Harga pesanan belum dikonfirmasi.');
 
         $sisa = $order->total - $order->paid_amount;
         abort_if($sisa <= 0, 404, 'Pesanan sudah lunas.');
