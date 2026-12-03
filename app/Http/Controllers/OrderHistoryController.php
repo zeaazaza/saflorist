@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use Illuminate\Support\Facades\DB;
 
 class OrderHistoryController extends Controller
 {
@@ -13,6 +14,10 @@ class OrderHistoryController extends Controller
             ->latest()
             ->get();
 
-        return view('orders.index', compact('orders'));
+        $itemNames = DB::table('order_items')
+            ->whereIn('order_id', $orders->pluck('id'))
+            ->pluck('name', 'order_id');
+
+        return view('orders.index', compact('orders', 'itemNames'));
     }
 }
