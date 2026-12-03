@@ -104,8 +104,6 @@
             </div>
 
             <nav class="d-flex flex-wrap align-items-center gap-2">
-                <a href="{{ route('packages.index') }}" class="btn btn-outline-rose">Paket</a>
-                <a href="{{ route('custom.create') }}" class="btn btn-outline-rose">Buat Custom</a>
                 <a href="{{ route('history.index') }}" class="btn btn-outline-rose">Riwayat Pesanan</a>
                 <a href="{{ route('profile.show') }}" class="btn btn-outline-rose">Profil</a>
                 @auth
