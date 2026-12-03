@@ -95,7 +95,7 @@
     <div class="container">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('packages.index') }}" class="d-inline-flex align-items-center text-decoration-none">
+                <a href="{{ route('packages.index') }}" title="Ke Halaman Paket" class="d-inline-flex align-items-center text-decoration-none">
                     <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist" class="header-logo">
                 </a>
                 @hasSection('heading')
@@ -104,8 +104,18 @@
             </div>
 
             <nav class="d-flex flex-wrap align-items-center gap-2">
-                <a href="{{ route('history.index') }}" class="btn btn-outline-rose">Riwayat Pesanan</a>
-                <a href="{{ route('profile.show') }}" class="btn btn-outline-rose">Profil</a>
+                @unless (request()->routeIs('packages.index', 'packages.show', 'checkout.*'))
+                    <a href="{{ route('packages.index') }}" class="btn btn-outline-rose">Paket</a>
+                @endunless
+
+                @unless (request()->routeIs('history.index'))
+                    <a href="{{ route('history.index') }}" class="btn btn-outline-rose">Riwayat Pesanan</a>
+                @endunless
+
+                @unless (request()->routeIs('profile.show'))
+                    <a href="{{ route('profile.show') }}" class="btn btn-outline-rose">Profil</a>
+                @endunless
+
                 @auth
                     <form action="{{ route('logout') }}" method="POST" class="d-inline mb-0">
                         @csrf
