@@ -18,32 +18,6 @@ class TesBayarController extends Controller
         Config::$is3ds        = true;
     }
 
-    // tes cepat tanpa database
-    public function index()
-    {
-        $this->setupMidtrans();
-
-        $orderId = 'TEST-' . time();
-        $amount = 145000;
-
-        $snapToken = Snap::getSnapToken([
-            'transaction_details' => [
-                'order_id' => $orderId,
-                'gross_amount' => $amount,
-            ],
-            'customer_details' => [
-                'first_name' => 'Budi',
-                'email' => 'budi@example.com',
-            ],
-        ]);
-
-        return view('tes_bayar', [
-            'snapToken' => $snapToken,
-            'orderId' => $orderId,
-            'amount' => $amount,
-        ]);
-    }
-
     // pembayaran pesanan sungguhan
     public function show(Order $order)
     {
