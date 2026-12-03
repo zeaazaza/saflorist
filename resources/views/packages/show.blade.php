@@ -10,6 +10,12 @@
         'Buket Campuran Camilan'             => 'paket-7.jpeg',
         'Buket Musim Gugur'                  => 'paket-8.jpeg',
         'Buket Kalem'                        => 'paket-9.jpeg',
+        'Buket Bunga Kering Edelweiss'       => 'paket-10.jpeg',
+        'Buket Susu Ultra Milk'              => 'paket-11.jpeg',
+        'Buket Thumbelina'                   => 'paket-12.jpeg',
+        'Kotak Paket Boneka'                 => 'paket-13.jpeg',
+        'Buket Uang'                         => 'paket-14.jpeg',
+        'Buket Rokok dan Kopi'               => 'paket-15.jpeg',
     ];
     $fileName = $imageMap[$package->name] ?? ('paket-' . $package->id . '.jpeg');
     $img = 'images/paket/' . $fileName;
