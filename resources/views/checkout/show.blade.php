@@ -30,9 +30,9 @@
 
                 <div class="mb-3">
                     <label for="method" class="form-label fw-bold">Metode Pengambilan / Pengiriman</label>
-                    <select name="fulfillment" id="method" class="form-select form-select-lg" required>
-                        <option value="ambil" @selected(old('fulfillment') == 'ambil')>Ambil di toko</option>
-                        <option value="antar" @selected(old('fulfillment') == 'antar')>Diantar</option>
+                    <select name="fulfillment" id="method" class="form-select form-select-lg" style="font-size: 0.95rem;" required>
+                        <option value="ambil" @selected(old('fulfillment', $order->fulfillment) == 'ambil')>Ambil di toko</option>
+                        <option value="antar" @selected(old('fulfillment', $order->fulfillment) == 'antar')>Diantar</option>
                     </select>
                 </div>
 
@@ -43,7 +43,8 @@
                         id="schedule_at"
                         name="schedule_at"
                         class="form-control form-control-lg"
-                        value="{{ old('schedule_at') }}"
+                        style="font-size: 0.95rem;"
+                        value="{{ old('schedule_at', optional($order->schedule_at)->format('Y-m-d\TH:i')) }}"
                         required
                     >
                 </div>
@@ -56,7 +57,16 @@
                         class="form-control"
                         rows="3"
                         placeholder="Masukkan alamat lengkap tujuan pengiriman..."
-                    >{{ old('address') }}</textarea>
+                    >{{ old('address', $order->address) }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="payment_method" class="form-label fw-bold">Metode Pembayaran</label>
+                    <select name="payment_method" id="payment_method" class="form-select form-select-lg" style="font-size: 0.95rem;" required>
+                        <option value="" disabled @selected(!old('payment_method', $order->payment_method))>Pilih metode pembayaran</option>
+                        <option value="mandiri" @selected(old('payment_method', $order->payment_method) == 'mandiri')>Mandiri</option>
+                        <option value="qris" @selected(old('payment_method', $order->payment_method) == 'qris')>QRIS</option>
+                    </select>
                 </div>
 
                 <div class="mb-4">
@@ -67,12 +77,22 @@
                         class="form-control"
                         rows="2"
                         placeholder="Contoh: titip ke resepsionis atau pesan kartu ucapan..."
-                    >{{ old('notes') }}</textarea>
+                    >{{ old('notes', $order->notes) }}</textarea>
                 </div>
 
-                <button type="submit" class="btn btn-saf w-100 py-2">
-                    Konfirmasi Pesanan
-                </button>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a
+                        href="{{ $packageId ? route('packages.show', $packageId) : route('packages.index') }}"
+                        class="btn py-2 px-4 fw-semibold"
+                        style="background-color: #ffffff; color: #2f5d46; border: 1.5px solid #2f5d46;"
+                    >
+                        Kembali
+                    </a>
+
+                    <button type="submit" class="btn btn-saf flex-grow-1 py-2">
+                        Konfirmasi Pesanan
+                    </button>
+                </div>
             </form>
 
         </div>
