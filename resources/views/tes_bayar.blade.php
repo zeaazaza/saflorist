@@ -1,35 +1,39 @@
-@extends('layouts.pembayaran')
+@extends('layouts.saflorist')
 
 @section('title', 'Pembayaran - Saflorist')
+@section('heading', 'Pembayaran')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="card-saflorist p-4 p-md-5 text-center">
-            <h3 class="mb-1">Pembayaran</h3>
-            <p class="text-muted mb-4" style="font-size: .9rem;">
-                Selesaikan pembayaran untuk memproses pesanan bunga Anda.
-            </p>
+<div class="row justify-content-center py-2">
+    <div class="col-lg-8 col-md-10">
+        <div class="card-saf p-4 p-md-5">
 
-            <div class="pay-summary mb-4 text-start">
+            <div class="mb-4">
+                <h3 class="mb-1">Pembayaran Pesanan {{ $orderId }}</h3>
+                <p class="meta mb-0">
+                    Selesaikan pembayaran untuk memproses pesanan bunga Anda.
+                </p>
+            </div>
+
+            <div class="mb-4">
                 <div class="d-flex justify-content-between mb-2">
-                    <span style="opacity:.8;">Order ID</span>
+                    <span class="meta">Order ID</span>
                     <span class="fw-bold">#{{ $orderId }}</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center">
-                    <span style="opacity:.8;">Total bayar</span>
-                    <span class="fw-bold font-serif fs-4" style="color:#fff;">
+                    <span class="meta">Total bayar</span>
+                    <span class="fw-bold fs-4">
                         Rp {{ number_format($amount, 0, ',', '.') }}
                     </span>
                 </div>
             </div>
 
-            <button id="bayar" class="btn btn-pay w-100">
-                Bayar Sekarang <i class="fa-solid fa-arrow-right ms-1"></i>
+            <button id="bayar" class="btn btn-saf w-100 py-2">
+                Bayar Sekarang
             </button>
 
-            <p class="mt-3 mb-0 text-muted" style="font-size: .8rem;">
-                <i class="fa-solid fa-lock text-pink"></i> Pembayaran aman
+            <p class="mt-3 mb-0 meta text-center">
+                Pembayaran aman melalui Midtrans
             </p>
         </div>
     </div>
