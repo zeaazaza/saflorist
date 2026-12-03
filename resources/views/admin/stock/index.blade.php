@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 @section('title', 'Mutasi Stok')
 
@@ -12,7 +11,8 @@
         justify-content: space-between;
         align-items: center;
         gap: 16px;
-        margin: 8px 0 22px;
+        margin: 0 0 22px;
+        min-height: 48px;
     }
 
     .admin-actions {
@@ -45,7 +45,7 @@
 
 {{-- Judul dan Tombol Aksi --}}
 <div class="admin-page-head">
-    <h1 class="h4 mb-0">Mutasi Stok</h1>
+    <h1 class="mb-0">Mutasi Stok</h1>
 
     <div class="admin-actions">
         <a href="{{ route('admin.stock.create') }}"
