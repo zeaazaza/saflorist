@@ -52,6 +52,13 @@ class MidtransController extends Controller
                 $order->paid_amount += $payment->amount;
                 $order->payment_status = $order->paid_amount >= $order->total ? 'lunas' : 'dp';
                 $order->save();
+
+                // catat di timeline pesanan (seperti pembayaran kasir)
+                $order->logs()->create([
+                    'status'     => $order->status,
+                    'note'       => 'Pembayaran Midtrans Rp' . number_format($payment->amount, 0, ',', '.') . ' berhasil',
+                    'created_by' => null,
+                ]);
             } elseif (in_array($status, ['deny', 'expire', 'cancel']) && $payment->status === 'pending') {
                 $payment->update(['status' => 'gagal']);
             }
