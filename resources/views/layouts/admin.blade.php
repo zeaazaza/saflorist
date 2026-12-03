@@ -65,11 +65,11 @@
         /* kerangka: sidebar + konten */
         .sf-shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
         .sf-main { flex: 1; min-width: 0; }
-       .sf-content { padding: 6px clamp(16px, 3vw, 40px) 40px; }
+        .sf-content { padding: 6px clamp(16px, 3vw, 40px) 40px; }
 
         /* menu kiri: putih susu transparan, teks burgundy */
-        .sf-side { flex: 0 0 260px; width: 260px; color: var(--sf-text); padding: 26px 18px;
-                   background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+       .sf-side { flex: 0 0 260px; width: 260px; color: var(--sf-text); padding: 30px 18px 26px;
+           background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
                    border-right: 1px solid #f3d3d2; box-shadow: 8px 0 30px rgba(178,74,92,.08);
                    position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; overflow-y: auto; }
         .sf-brand { font-family: var(--sf-font-heading); font-size: 1.5rem; font-weight: 700; letter-spacing: .08em; margin-bottom: 28px; color: var(--sf-heading); }
@@ -95,14 +95,17 @@
             .sf-top { display: flex; }
         }
 
-       /* layar lebar: menu kiri bisa dibuka-tutup */
+        /* layar lebar: menu kiri bisa dibuka-tutup, tombol menu sejajar dengan judul halaman */
         @media (min-width: 992px) {
             .sf-side { transition: margin-left .25s ease; }
             .sf-shell.collapsed .sf-side { margin-left: -260px; }
-            .sf-top { display: flex; background: transparent; border-bottom: 0; padding: 8px clamp(16px, 3vw, 40px) 0; }
+            .sf-main { position: relative; }
+            .sf-top { display: flex; position: absolute; top: 33px; left: clamp(16px, 3vw, 40px); z-index: 5;
+                        padding: 0; background: transparent; border-bottom: 0; }
             .sf-top-brand { display: none; }
             .sf-top .btn { padding: 2px 8px; line-height: 1; }
             .sf-top .bi-list { font-size: 1.5rem !important; }
+            .sf-content { padding: 26px clamp(16px, 3vw, 40px) 40px calc(clamp(16px, 3vw, 40px) + 52px); }
         }
 
         /* kartu: putih susu, bulat, tepi baby pink */
@@ -137,8 +140,7 @@
             --bs-btn-hover-bg: #ecd48c; --bs-btn-hover-border-color: #ecd48c; --bs-btn-hover-color: #4f3c0e; }
         .btn-link { color: var(--sf-pink-dark); text-decoration: none; }
 
-
-    /* TOMBOL ADMIN: SERAGAM SEPERTI CATAT MUTASI */
+        /* TOMBOL ADMIN: SERAGAM SEPERTI CATAT MUTASI */
         .sf-content .btn:not(.btn-link) {
             color: #fff !important;
             background: linear-gradient(135deg, #de8294 0%, #b24a5c 100%) !important;
@@ -205,6 +207,42 @@
         .s-gold  { background: linear-gradient(135deg, #f9e9b4 0%, #fdf6dc 100%); color: #7a5f1c; }
         .s-pink  { background: linear-gradient(135deg, #f3c4c2 0%, #fbe6e4 100%); color: #8e2a3b; }
         .s-dark  { background: linear-gradient(135deg, #cf6577 0%, #a03a4d 100%); color: #fff; }
+    
+        /* judul halaman seragam di semua halaman admin */
+        .sf-content h1 { font-size: 2rem; line-height: 1.2; margin: 0; }
+        .sf-content .admin-page-head { margin: 0 0 22px; min-height: 0; align-items: center; }
+        .sf-content .admin-page-head h1,
+        .sf-content h1.h3 { color: var(--sf-text); font-weight: 500; }
+    
+        /* judul di baris sendiri, tombol aksi di baris baru di bawahnya */
+        .sf-content .admin-page-head { display: block !important; margin: 0 0 22px; }
+        .sf-content .admin-page-head h1 { margin: 0 0 14px; }
+        .sf-content .admin-page-head .admin-actions { justify-content: flex-end; }
+
+        /* isi tabel rapi: semua kolom rata tengah dan sejajar */
+        .sf-content .table th,
+        .sf-content .table td { text-align: center !important; vertical-align: middle !important; }
+        .sf-content .table td .d-flex,
+        .sf-content .table td form { justify-content: center !important; }
+        .sf-content .table td .btn { margin: 2px; }
+        
+        /* tombol Reset sama seperti tombol Cari / Filter */
+        .sf-content .admin-toolbar .btn-link {
+            color: #fff !important;
+            background: linear-gradient(135deg, #de8294 0%, #b24a5c 100%) !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            box-shadow: 0 6px 16px rgba(178, 74, 92, .32) !important;
+            font-weight: 700;
+            padding: .375rem 1.1rem;
+        }
+        .sf-content .admin-toolbar .btn-link:hover,
+        .sf-content .admin-toolbar .btn-link:focus-visible {
+            color: #fff !important;
+            background: linear-gradient(135deg, #d2697d 0%, #8e2a3b 100%) !important;
+            box-shadow: 0 8px 20px rgba(142, 42, 59, .35) !important;
+            transform: translateY(-2px);
+        }
     </style>
     @stack('styles')
 </head>
@@ -230,7 +268,7 @@
         <nav class="sf-nav">
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i> Beranda</a>
             <a href="{{ route('admin.materials.index') }}" class="{{ request()->routeIs('admin.materials.*') ? 'active' : '' }}"><i class="bi bi-flower1"></i> Bahan</a>
-           <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>   
+            <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>
             @if (Route::has('admin.orders.index'))
                 <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="bi bi-bag-heart"></i> Pesanan</a>
             @endif
