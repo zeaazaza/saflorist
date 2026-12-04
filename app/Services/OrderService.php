@@ -31,16 +31,45 @@ class OrderService
         'siap'                => ['selesai'],
     ];
 
-    public const STAGES = ['Dipesan', 'Dikonfirmasi', 'Dibayar', 'Diproses', 'Siap', 'Selesai'];
+    public const STAGES = ['Dipesan', 'Dikonfirmasi', 'Diproses', 'Siap', 'Selesai'];
     private const STAGE_OF = [
-        'menunggu_konfirmasi' => 0, 'dikonfirmasi' => 1, 'menunggu_pembayaran' => 1,
-        'dp_diterima' => 2, 'lunas' => 2, 'diproses' => 3, 'siap' => 4, 'selesai' => 5,
+        'menunggu_konfirmasi' => 0,
+        'dikonfirmasi'        => 1,
+        'menunggu_pembayaran' => 1,
+        'dp_diterima'         => 1,
+        'lunas'               => 1,
+        'diproses'            => 2,
+        'siap'                => 3,
+        'selesai'             => 4,
     ];
 
-    public static function meta(string $s): array { return self::STATUS[$s] ?? [$s, 'bi-dot', 'info']; }
-    public static function stage(string $s): int { return self::STAGE_OF[$s] ?? 0; }
+    // Normalisasi format status lama (Title Case / Inggris) ke kunci standar
+    public static function normalizeStatus(?string $s): string
+    {
+        $key = strtolower(str_replace(' ', '_', trim((string) $s)));
+        return match ($key) {
+            'pending', 'waiting_confirmation' => 'menunggu_konfirmasi',
+            'confirmed'                       => 'dikonfirmasi',
+            'processing'                      => 'diproses',
+            'ready'                           => 'siap',
+            'completed'                       => 'selesai',
+            'cancelled'                       => 'dibatalkan',
+            default                           => $key ?: 'menunggu_konfirmasi',
+        };
+    }
 
-    // shortcut: hitung urut per hari, aman karena dipanggil di dalam transaksi; ganti ke tabel sequence jika traffic tinggi.
+    public static function meta(?string $s): array
+    {
+        $key = self::normalizeStatus($s);
+        return self::STATUS[$key] ?? [$s ?? 'Menunggu Konfirmasi', 'bi-dot', 'info'];
+    }
+
+    public static function stage(?string $s): int
+    {
+        $key = self::normalizeStatus($s);
+        return self::STAGE_OF[$key] ?? 0;
+    }
+
     public static function makeCode(): string
     {
         $p = 'FLR-' . now()->format('Ymd') . '-';
@@ -50,10 +79,15 @@ class OrderService
 
     public function changeStatus(Order $o, string $status, ?string $note = null): void
     {
-        DB::transaction(function () use ($o, $status, $note) {
-            $o->update(['status' => $status]);
-           $o->logs()->create(['status' => $status, 'note' => $note, 'created_by' => Auth::id()]);
-            // Hook Anggota 4: kurangi stok otomatis saat $status === 'diproses'.
+        $normalized = self::normalizeStatus($status);
+        DB::transaction(function () use ($o, $normalized, $note) {
+            $o->update(['status' => $normalized]);
+            $o->logs()->create([
+                'status'     => $normalized,
+                'note'       => $note,
+                'created_by' => Auth::id(),
+            ]);
+            // Hook Anggota 4: kurangi stok otomatis saat $normalized === 'diproses'.
         });
     }
 
@@ -70,25 +104,22 @@ class OrderService
 
     private static function wa(string $number, string $text): string
     {
-        return 'https://wa.me/6287822707628' . self::phone($number) . '?text=' . rawurlencode($text);
+        return 'https://wa.me/' . self::phone($number) . '?text=' . rawurlencode($text);
     }
 
-    // Link WhatsApp ke CS toko (dipakai tombol headset di layouts/shop)
     public static function csLink(): string
     {
         $no = DB::table('settings')->where('key', 'wa_number')->value('value');
-
         return 'https://wa.me/' . self::phone((string) $no)
             . '?text=' . rawurlencode('Halo Saflorist, saya ingin bertanya.');
     }
-    // Pelanggan -> toko
+
     public static function waToStore(Order $o): string
     {
         $no = DB::table('settings')->where('key', 'wa_number')->value('value');
         return self::wa((string) $no, "Halo, saya ingin menanyakan pesanan {$o->code} (" . self::meta($o->status)[0] . ").");
     }
 
-    // Admin -> pelanggan
     public static function waToCustomer(Order $o): string
     {
         $t = "Halo {$o->user->name}, pesanan {$o->code} saat ini: " . self::meta($o->status)[0]

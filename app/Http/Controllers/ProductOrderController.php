@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Pesan produk dari katalog (/catalog):
@@ -29,17 +29,19 @@ class ProductOrderController extends Controller
         ]);
 
         $qty      = (int) $data['qty'];
-        $hasPrice = ! is_null($product->price);
-        $price    = $hasPrice ? (int) $product->price : 0;
+        $rawPrice = $product->price_start ?? $product->price;
+        $hasPrice = ! is_null($rawPrice) && (int) $rawPrice > 0;
+        $price    = $hasPrice ? (int) $rawPrice : 0;
         $total    = $price * $qty;
 
         $order = DB::transaction(function () use ($product, $qty, $hasPrice, $price, $total) {
             $order = Order::create([
-                'code'            => 'SF-' . strtoupper(Str::random(8)),
+                'code'            => OrderService::makeCode(),
                 'user_id'         => Auth::id(),
                 'order_type'      => 'product',
-                // harga belum ada -> admin konfirmasi dulu
+                'status'          => 'menunggu_konfirmasi',
                 'price_confirmed' => $hasPrice,
+                'subtotal'        => $total,
                 'total'           => $total,
             ]);
 

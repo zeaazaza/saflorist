@@ -15,12 +15,14 @@
             --light-pink: #FDF5F6;
             --dark-green: #2C4C3B;
             --text-gray: #6c757d;
+            --seam: 240px; /* lebar area transisi foto -> form (boleh 160px - 300px) */
         }
 
         body {
             font-family: 'Lato', sans-serif;
-            background-color: var(--light-pink);
+            background-color: #FEF6F7;
             height: 100vh;
+            height: 100dvh;
             margin: 0;
             overflow: hidden;
         }
@@ -29,14 +31,58 @@
         .login-left {
             position: relative;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 4rem;
             color: white;
-            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)), url('{{ asset('images/bg-login.jpg') }}');
-            background-size: cover;
-            background-position: center;
+            z-index: 11;            /* di atas panel form supaya fade menimpa form */
+            pointer-events: none;   /* area overlap tidak menghalangi klik */
+        }
+
+        /* Foto dipindah ke ::before supaya hanya foto yang memudar, teks tetap tajam */
+        .login-left::before {
+            content: '';
+            position: absolute;
+            inset: 0 calc(var(--seam) * -0.6) 0 0;
+            z-index: 0;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)),
+                        url('{{ asset('images/bg-login.jpg') }}') center / cover no-repeat;
+            -webkit-mask-image: linear-gradient(to right,
+                #000 0%, #000 30%,
+                rgba(0,0,0,.94) 38%, rgba(0,0,0,.84) 46%,
+                rgba(0,0,0,.70) 54%, rgba(0,0,0,.54) 62%,
+                rgba(0,0,0,.38) 70%, rgba(0,0,0,.24) 78%,
+                rgba(0,0,0,.12) 86%, rgba(0,0,0,.04) 94%,
+                transparent 100%);
+                    mask-image: linear-gradient(to right,
+                #000 0%, #000 30%,
+                rgba(0,0,0,.94) 38%, rgba(0,0,0,.84) 46%,
+                rgba(0,0,0,.70) 54%, rgba(0,0,0,.54) 62%,
+                rgba(0,0,0,.38) 70%, rgba(0,0,0,.24) 78%,
+                rgba(0,0,0,.12) 86%, rgba(0,0,0,.04) 94%,
+                transparent 100%);
+        }
+
+        /* Cahaya pink lembut di titik pertemuan */
+        .login-left::after {
+            content: '';
+            position: absolute;
+            inset: 0 calc(var(--seam) * -0.6) 0 0;
+            z-index: 1;
+            background: linear-gradient(to right,
+                rgba(245, 200, 208, 0) 25%,
+                rgba(245, 200, 208, 0.10) 45%,
+                rgba(245, 200, 208, 0.16) 62%,
+                rgba(245, 200, 208, 0.08) 82%,
+                rgba(245, 200, 208, 0) 100%);
+        }
+
+        .login-left > div:first-child {
+            position: relative;
+            z-index: 2;
+            pointer-events: auto;
         }
 
         .login-left h1 {
@@ -59,6 +105,7 @@
             bottom: 40px;
             display: flex;
             gap: 20px;
+            z-index: 2;
         }
 
         .feature-badge {
@@ -78,17 +125,29 @@
         .login-right {
             background: linear-gradient(135deg, #ffffff 0%, #FCE8EB 50%, #F5C8D0 100%);
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
             padding: 2rem;
             position: relative;
-            z-index: 10;
-            overflow: hidden;
-            border-top-left-radius: 0;
-            border-bottom-left-radius: 0;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.05);
+            z-index: 1;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(211,107,122,.35) transparent;
+        }
+
+        /* Desktop: panel form melebar ke kiri, masuk ke bawah foto */
+        @media (min-width: 769px) {
+            .login-right {
+                margin-left: calc(var(--seam) * -1);
+                flex: 0 0 auto;
+                width: calc(50% + var(--seam));
+                padding-left: calc(var(--seam) + 2rem);
+                -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.08) calc(var(--seam) * .2), rgba(0,0,0,.3) calc(var(--seam) * .45), rgba(0,0,0,.65) calc(var(--seam) * .72), rgba(0,0,0,.92) calc(var(--seam) * .9), #000 var(--seam));
+                        mask-image: linear-gradient(to right, transparent 0, rgba(0,0,0,.08) calc(var(--seam) * .2), rgba(0,0,0,.3) calc(var(--seam) * .45), rgba(0,0,0,.65) calc(var(--seam) * .72), rgba(0,0,0,.92) calc(var(--seam) * .9), #000 var(--seam));
+            }
         }
 
         .login-right::before {
@@ -120,6 +179,7 @@
         .login-form-container {
             width: 100%;
             max-width: 400px;
+            margin: auto;
             position: relative;
             z-index: 2;
         }
@@ -130,12 +190,22 @@
         }
 
         .brand-logo img {
-            max-width: 160px;
             width: 100%;
-            height: auto;
-            mix-blend-mode: multiply;
-            filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.05));
-            margin-bottom: 5px;
+            max-width: 150px;
+            aspect-ratio: 1 / 1.14;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            margin: 0 auto 14px;
+            background: #ffffff;
+            /* bentuk lengkung (arch) ala butik bunga */
+            border-radius: 999px 999px 26px 26px;
+            border: 5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 14px 32px rgba(211, 107, 122, 0.22),
+                        0 3px 8px rgba(211, 107, 122, 0.12);
+            /* garis tipis pink di luar bingkai */
+            outline: 1px solid rgba(211, 107, 122, 0.45);
+            outline-offset: 7px;
         }
 
         .welcome-text {
@@ -157,7 +227,7 @@
         /* --- STYLING INPUT & TOMBOL --- */
         .form-control {
             border-radius: 10px;
-            padding: 12px 15px 12px 45px;
+            padding: 12px 15px;
             border: 1px solid #e0e0e0;
             background-color: #ffffff;
             transition: all 0.3s;
@@ -252,6 +322,39 @@
         .divider::before { margin-right: 10px; }
         .divider::after { margin-left: 10px; }
 
+
+        /* --- RESPONSIVE TINGGI LAYAR (desktop/laptop zoom 100%) --- */
+        @media (min-width: 769px) and (max-height: 860px) {
+            .login-right { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+            .brand-logo { margin-bottom: 1rem; }
+            .brand-logo img { max-width: 110px; margin-bottom: 10px; outline-offset: 5px; border-width: 4px; }
+            .welcome-text { margin-bottom: 1.1rem; }
+            .welcome-text h3 { font-size: 1.5rem; margin-bottom: .2rem; }
+            .welcome-text p { font-size: .85rem; margin-bottom: 0; }
+            .login-form-container .form-control { padding-top: 9px; padding-bottom: 9px; }
+            .login-form-container .mb-3 { margin-bottom: .75rem !important; }
+            .login-form-container .mb-4 { margin-bottom: 1rem !important; }
+            .btn-primary, .btn-outline-google { padding: 10px; }
+            .divider { margin: 1rem 0; }
+        }
+        @media (min-width: 769px) and (max-height: 700px) {
+            .brand-logo img { max-width: 84px; margin-bottom: 8px; }
+            .brand-logo { margin-bottom: .6rem; }
+            .welcome-text p { display: none; }
+            .welcome-text { margin-bottom: .8rem; }
+            .login-form-container .mb-3 { margin-bottom: .55rem !important; }
+            .login-form-container .form-control { padding-top: 7px; padding-bottom: 7px; }
+            .btn-primary, .btn-outline-google { padding: 8px; }
+            .login-left { padding: 2.5rem; }
+            .login-left h1 { font-size: 2.6rem; }
+        }
+        /* layar lebar tapi sempit (tablet landscape): perkecil judul kiri */
+        @media (min-width: 769px) and (max-width: 1100px) {
+            .login-left { padding: 2.5rem; }
+            .login-left h1 { font-size: 2.6rem; }
+            .feature-badges { gap: 12px; flex-wrap: wrap; }
+        }
+
         /* --- RESPONSIVE MOBILE --- */
         @media (max-width: 768px) {
             body { overflow: auto; background-color: white; }
@@ -265,7 +368,7 @@
                 background: linear-gradient(135deg, #ffffff 0%, #FCE8EB 50%, #F5C8D0 100%);
             }
             .brand-logo img {
-                max-width: 140px;
+                max-width: 130px;
             }
         }
     </style>

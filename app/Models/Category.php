@@ -9,9 +9,8 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'icon', 'is_active'];
+    protected $fillable = ['name', 'slug', 'icon'];
 
-    // Relasi: Satu Kategori punya banyak Produk
     public function products()
     {
         return $this->hasMany(Product::class);

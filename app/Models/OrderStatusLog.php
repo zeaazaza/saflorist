@@ -6,15 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderStatusLog extends Model
 {
-    // Tabel order_status_logs hanya punya created_at (diisi otomatis oleh database)
-    public $timestamps = false;
+    public const UPDATED_AT = null;
 
-    protected $guarded = [];
-
-    protected $casts = ['created_at' => 'datetime'];
+    protected $fillable = [
+        'order_id',
+        'status',
+        'note',
+        'created_by',
+    ];
 
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

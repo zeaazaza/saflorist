@@ -1,100 +1,167 @@
-@extends('layouts.app')
-@section('title', 'Katalog Buket - Saflorist')
+@extends('layouts.saflorist')
+
+@section('title', 'Paket Contoh - Saflorist')
+@section('heading', 'Paket Contoh Buket')
+
+@push('head')
+<style>
+    /* LATAR FOTO */
+    body::before {
+        content: "";
+        position: fixed; inset: 0; z-index: -2;
+        background: url('{{ asset('images/bg-saflorist.jpg') }}') center / cover no-repeat;
+        filter: blur(2px) saturate(1.05);
+        transform: scale(1.05); /* menutup tepi yang ikut buram */
+    }
+    body::after {
+        content: "";
+        position: fixed; inset: 0; z-index: -1;
+        background: linear-gradient(rgba(253, 241, 243, .28), rgba(251, 227, 232, .18));
+    }
+
+    /* HERO (kaca) */
+    .hero-saf {
+        border-radius: 22px;
+        padding: 3.6rem 1.5rem;
+        text-align: center;
+        background: rgba(255, 255, 255, .58);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, .75);
+        box-shadow: 0 14px 34px rgba(201, 102, 122, .15);
+        animation: naik .6s ease both;
+    }
+    .hero-saf .kecil { letter-spacing: .25em; font-size: .8rem; color: var(--rose-dark); font-weight: 700; text-transform: uppercase; }
+    .hero-saf h2 { font-size: 2.3rem; margin: .5rem 0 .6rem; }
+    .hero-saf p { max-width: 520px; margin: 0 auto 1.4rem; color: #5a5054; }
+
+    /* JUDUL SECTION (label kaca) */
+    .judul-section {
+        display: table; margin: 1.5rem auto 1.25rem; padding: .6rem 1.8rem;
+        text-align: center;
+        background: rgba(255, 255, 255, .65); backdrop-filter: blur(8px);
+        border-radius: 999px;
+    }
+    .judul-section h3 { font-size: 1.7rem; margin: 0; }
+    .judul-section span { color: var(--muted); font-size: .9rem; }
+
+    /* PEMBUNGKUS GRID AGAR UKURAN CARD LEBIH RINGKAS */
+    .paket-grid-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* KARTU PAKET (transparan tapi jelas) */
+    .paket-card {
+        display: block; text-decoration: none; color: inherit; height: 100%;
+        background: rgba(255, 255, 255, .55);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, .75);
+        border-radius: 14px; overflow: hidden;
+        box-shadow: 0 8px 20px rgba(201, 102, 122, .14);
+        transition: transform .25s, box-shadow .25s;
+    }
+    .paket-card:hover { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(201, 102, 122, .24); color: inherit; }
+    .paket-img { aspect-ratio: 4 / 3.8; overflow: hidden; background: #fdf5f6; }
+    .paket-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+    .paket-card:hover .paket-img img { transform: scale(1.06); }
+    .paket-kosong { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .85rem; color: var(--muted); }
+    .paket-info { padding: .65rem .75rem .85rem; text-align: center; background: rgba(255, 255, 255, .72); }
+    .paket-info h6 { font-family: 'Playfair Display', serif; color: var(--green-dark); font-size: .95rem; margin: 0 0 .1rem; }
+    .paket-info .meta { font-size: .82rem; }
+    .paket-info .harga { display: inline-block; margin-top: .35rem; padding: .12rem .7rem; background: #fde4ea; color: #b0405b; border-radius: 999px; font-weight: 700; font-size: .8rem; }
+    .paket-info .btn { font-size: .78rem; padding: .22rem .9rem; }
+
+    /* TENTANG */
+    .tentang-saf {
+        margin-top: 2.5rem; padding: 2rem 1.5rem; border-radius: 20px;
+        background: rgba(255, 255, 255, .62); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, .7);
+        box-shadow: 0 10px 26px rgba(201, 102, 122, .1);
+        display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: center;
+    }
+    .tentang-saf h3 { font-size: 1.6rem; }
+    .tentang-saf p { color: #5a5054; margin: 0; line-height: 1.6; }
+
+    @keyframes naik { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 768px) {
+        .tentang-saf { grid-template-columns: 1fr; }
+        .hero-saf h2 { font-size: 1.8rem; }
+    }
+</style>
+@endpush
 
 @section('content')
-<section class="hero">
-    <div class="container py-5">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-7">
-                <p class="kicker mb-2">Halo{{ auth()->check() ? ', '.auth()->user()->name : '' }}</p>
-                <h1 class="mb-3">Pilih buket untuk setiap momen</h1>
-                <p class="text-muted mb-4" style="max-width:34rem">
-                    Pilih paket yang sudah jadi, atau susun buket sendiri sesuai bunga, warna, dan kertas yang Anda mau.
-                </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="#katalog" class="btn btn-primary">Lihat Paket</a>
-                    <a href="{{ route('custom.create') }}" class="btn btn-outline-dark">Buat buket custom</a>
-                </div>
-            </div>
-            <div class="col-lg-5">
-                <div class="trust flex-column mt-0">
-                    <div><i class="bi bi-brush"></i> Bisa dicustom sesuai keinginan</div>
-                    <div><i class="bi bi-credit-card"></i> Bayar DP secara online</div>
-                    <div><i class="bi bi-truck"></i> Pantau status pesanan kapan saja</div>
-                </div>
-            </div>
-        </div>
-    </div>
+
+{{-- HERO --}}
+<section class="hero-saf">
+    <div class="kecil">Saflorist Kediri</div>
+    <h2>Buket Cantik untuk Setiap Momen</h2>
+    <p>Dirangkai dengan sepenuh hati. Pilih paket siap pesan, atau buat buket sesuai keinginan dan budget-mu.</p>
+    <a href="#paket" class="btn btn-rose px-4 py-2 me-1">Lihat Paket</a>
+    <a href="{{ route('custom.create') }}" class="btn btn-outline-rose px-4 py-2">Buat Custom</a>
 </section>
 
-<section class="section" id="katalog">
-    <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
-            <h2 class="section-title mb-0">Paket buket</h2>
-            <form method="GET" action="{{ route('packages.index') }}" class="d-flex flex-wrap gap-2">
-                @if ($type)<input type="hidden" name="jenis" value="{{ $type }}">@endif
-                <input type="search" name="q" value="{{ $q }}" class="form-control" style="width:15rem" placeholder="Cari buket..." aria-label="Cari buket">
-                <select name="urut" class="form-select" style="width:auto" aria-label="Urutkan" onchange="this.form.submit()">
-                    <option value="">Terbaru</option>
-                    <option value="termurah" @selected($sort === 'termurah')>Harga terendah</option>
-                    <option value="termahal" @selected($sort === 'termahal')>Harga tertinggi</option>
-                </select>
-                <button class="btn btn-primary" type="submit">Cari</button>
-            </form>
-        </div>
+{{-- DAFTAR PAKET --}}
+<div class="judul-section" id="paket">
+    <h3>Paket Populer</h3>
+    <span>Pilih buket custom yang paling cocok untukmu</span>
+</div>
 
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            <a href="{{ route('packages.index', array_filter(['q' => $q, 'urut' => $sort])) }}"
-               class="chip {{ $type ? '' : 'rose' }} text-decoration-none">Semua</a>
-            @foreach ($types as $t)
-                <a href="{{ route('packages.index', array_filter(['q' => $q, 'urut' => $sort, 'jenis' => $t])) }}"
-                   class="chip {{ $type === $t ? 'rose' : '' }} text-decoration-none">{{ $t }}</a>
-            @endforeach
-        </div>
-
-        <div class="row g-4">
-            @forelse ($packages as $package)
-                <div class="col-sm-6 col-lg-4 col-xl-3">
-                    <div class="card-s hover h-100 d-flex flex-column">
-                        <a href="{{ route('packages.show', $package) }}" class="thumb t{{ $loop->index % 3 }} text-decoration-none">
-                            @if ($package->image)
-                                <img src="{{ asset($package->image) }}" alt="{{ $package->name }}" loading="lazy">
-                            @else
-                                <i class="bi bi-flower2" aria-hidden="true"></i>
-                            @endif
-                        </a>
-                        <div class="p-3 d-flex flex-column flex-grow-1">
-                            <h3 class="h6 mb-1">{{ $package->name }}</h3>
-                            <p class="small text-muted mb-2">{{ \Illuminate\Support\Str::limit($package->description, 70) }}</p>
-                            <div class="d-flex gap-1 mb-3">
-                                <span class="chip">{{ $package->flower_type }}</span>
-                                @if ($package->size)<span class="chip rose">{{ $package->size }}</span>@endif
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <span class="price">Rp {{ number_format($package->price, 0, ',', '.') }}</span>
-                                <a href="{{ route('packages.show', $package) }}" class="btn btn-primary btn-sm">Detail</a>
-                            </div>
+<div class="paket-grid-wrap">
+    <div class="row g-3 justify-content-center">
+        @forelse ($packages as $package)
+            @php
+                $imageMap = [
+                    'Buket Mawar Merah Edisi Ulang Tahun' => 'paket-4.jpeg',
+                    'Buket Boneka Biru'                  => 'paket-5.jpeg',
+                    'Buket Mawar Lily'                   => 'paket-6.jpeg',
+                    'Buket Campuran Camilan'             => 'paket-7.jpeg',
+                    'Buket Musim Gugur'                  => 'paket-8.jpeg',
+                    'Buket Kalem'                        => 'paket-9.jpeg',
+                    'Buket Bunga Kering Edelweiss'       => 'paket-10.jpeg',
+                    'Buket Susu Ultra Milk'              => 'paket-11.jpeg',
+                    'Buket Thumbelina'                   => 'paket-12.jpeg',
+                    'Kotak Paket Boneka'                 => 'paket-13.jpeg',
+                    'Buket Uang'                         => 'paket-14.jpeg',
+                    'Buket Rokok dan Kopi'               => 'paket-15.jpeg',
+                ];
+                $fileName = $imageMap[$package->name] ?? ('paket-' . $package->id . '.jpeg');
+                $img = 'images/paket/' . $fileName;
+            @endphp
+            <div class="col-lg-4 col-md-6 col-12">
+                <a href="{{ route('packages.show', $package) }}" class="paket-card">
+                    <div class="paket-img">
+                        @if (file_exists(public_path($img)))
+                            <img src="{{ asset($img) }}" alt="{{ $package->name }}">
+                        @else
+                            <div class="paket-kosong">Foto belum tersedia</div>
+                        @endif
+                    </div>
+                    <div class="paket-info">
+                        <h6>{{ $package->name }}</h6>
+                        <span class="meta">{{ $package->flower_type }} · {{ $package->size ?? '-' }}</span><br>
+                        <span class="harga">Rp {{ number_format($package->price, 0, ',', '.') }}</span>
+                        <div>
+                            <span class="btn btn-outline-saf btn-sm mt-2">Lihat Detail</span>
                         </div>
                     </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="empty card-s">
-                        <i class="bi bi-search"></i>
-                        Tidak ada buket yang cocok. Coba kata kunci lain atau
-                        <a href="{{ route('packages.index') }}">lihat semua buket</a>.
-                    </div>
-                </div>
-            @endforelse
-        </div>
-
-        <div class="band p-4 p-md-5 mt-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <h3 class="mb-1">Tidak menemukan yang cocok?</h3>
-                <p class="mb-0 opacity-75">Susun buket sendiri, admin akan mengonfirmasi harganya.</p>
+                </a>
             </div>
-            <a href="{{ route('custom.create') }}" class="btn btn-primary">Buat buket custom</a>
-        </div>
+        @empty
+            <div class="col-12"><p class="text-center meta">Belum ada paket.</p></div>
+        @endforelse
+    </div>
+</div>
+
+{{-- TENTANG --}}
+<section class="tentang-saf">
+    <div>
+        <h3>Tentang Saflorist</h3>
+        <p>Saflorist menyediakan bunga fresh, bunga artifisial, dan bunga pita satin untuk wisuda, hadiah, hingga momen spesial lainnya.</p>
+    </div>
+    <div>
+        <h3>Pesan Mudah</h3>
+        <p>Pilih paket atau buat buket custom, isi jadwal dan kartu ucapan, bayar lewat QRIS, lalu pantau pesananmu di halaman Riwayat Pesanan.</p>
     </div>
 </section>
 @endsection

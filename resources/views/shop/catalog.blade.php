@@ -15,6 +15,9 @@
       --rose:#c2577a;
       --rose-dark:#a2405f;
       --plum:#4a3b2f;
+      --sage:#cfe0d5;        /* hijau lembut untuk navbar */
+      --sage-light:#e4efe8;
+      --sage-ink:#3d5d4b;    /* teks/ikon di atas sage */
     }
     *{box-sizing:border-box}
     body{
@@ -53,25 +56,71 @@
     }
     @media (prefers-reduced-motion: reduce){ #leaves{display:none} }
 
-    /* ===== HEADER HIJAU ===== */
+    /* ===== NAVBAR (melayang, hijau sage lembut) ===== */
     .topbar{
-      position:sticky; top:0; z-index:20; background:var(--green);
-      box-shadow:0 4px 14px rgba(0,0,0,.18);
+      position:sticky; top:10px; z-index:20; margin-top:10px; padding:0 12px;
     }
     .topbar .inner{
-      max-width:1300px; margin:0 auto; padding:.7rem 1rem;
-      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;
+      max-width:1300px; margin:0 auto; padding:.5rem .6rem .5rem .55rem;
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      background:linear-gradient(120deg, rgba(228,239,232,.94), rgba(207,224,213,.94));
+      -webkit-backdrop-filter:blur(14px) saturate(150%); backdrop-filter:blur(14px) saturate(150%);
+      border:1px solid rgba(255,255,255,.8); border-radius:22px;
+      box-shadow:0 10px 28px rgba(61,93,75,.16), inset 0 1px 0 rgba(255,255,255,.75);
     }
-    .brand{display:flex; align-items:center; gap:.9rem; text-decoration:none}
-    .brand img{width:50px; height:50px; border-radius:8px; background:#fff; object-fit:contain; padding:3px}
-    .brand span{font-family:'Playfair Display',serif; font-weight:700; font-size:1.4rem; color:#fff}
+
+    /* Merek: logo Saflorist + nama */
+    .brand{display:flex; align-items:center; gap:.75rem; text-decoration:none; min-width:0}
+    .brand-logo{
+      width:48px; height:48px; flex:none; border-radius:15px; overflow:hidden; background:#fff;
+      box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(61,93,75,.18);
+    }
+    .brand-logo img{
+      width:100%; height:100%; object-fit:cover; display:block;
+      transform:scale(2.6); transform-origin:50% 36%;   /* memperbesar bunga mawar pada logo, teks logo tersembunyi */
+    }
+    .brand-text{display:flex; flex-direction:column; line-height:1}
+    .brand-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1.4rem; letter-spacing:.06em; color:#2f4a3b; text-transform:uppercase}
+    .brand-tag{font-size:.58rem; letter-spacing:.34em; color:var(--rose); margin-top:5px; font-weight:700; text-transform:uppercase}
+
+    /* Menu */
+    .nav-links{display:flex; align-items:center; gap:.2rem}
+    .nav-sep{width:1px; height:22px; background:rgba(61,93,75,.22); margin:0 .45rem}
     .nav-btn{
-      display:inline-block; background:#fff; color:var(--green); border:0; border-radius:6px;
-      padding:.35rem .8rem; font-size:.85rem; font-weight:700; text-decoration:none; cursor:pointer;
-      transition:.15s;
+      display:inline-flex; align-items:center; gap:.45rem; border:0; background:transparent; color:var(--sage-ink);
+      border-radius:999px; padding:.5rem .95rem; font-size:.86rem; font-weight:700; text-decoration:none; cursor:pointer;
+      transition:background .2s, color .2s, transform .2s, box-shadow .2s; white-space:nowrap;
     }
-    .nav-btn:hover{background:#f3e6ea; color:var(--rose-dark)}
-    .nav-btn.active{background:var(--rose); color:#fff}
+    .nav-btn i{font-size:1rem; line-height:1}
+    .nav-btn:hover{background:rgba(255,255,255,.75); color:var(--rose-dark); transform:translateY(-1px)}
+    .nav-btn.active{
+      background:linear-gradient(135deg,var(--rose),var(--rose-dark)); color:#fff;
+      box-shadow:0 6px 14px rgba(162,64,95,.28);
+    }
+    .nav-btn.logout{background:rgba(255,255,255,.65); border:1px solid rgba(61,93,75,.2)}
+    .nav-btn.logout:hover{background:#fff}
+
+    /* Tombol menu (mobile) */
+    .menu-toggle{
+      display:none; width:44px; height:44px; border:0; border-radius:14px; cursor:pointer;
+      background:rgba(255,255,255,.7); color:var(--sage-ink); font-size:1.5rem; line-height:1;
+    }
+
+    @media (max-width: 1020px){
+      .menu-toggle{display:inline-flex; align-items:center; justify-content:center}
+      .nav-links{
+        position:absolute; left:12px; right:12px; top:calc(100% + 8px);
+        flex-direction:column; align-items:stretch; gap:.15rem; padding:.6rem;
+        background:rgba(255,255,255,.96); border:1px solid rgba(255,255,255,.9); border-radius:20px;
+        box-shadow:0 18px 40px rgba(0,0,0,.14);
+        opacity:0; visibility:hidden; transform:translateY(-8px); transition:.2s;
+      }
+      .nav-links.open{opacity:1; visibility:visible; transform:none}
+      .nav-btn{padding:.75rem 1rem; border-radius:14px}
+      .nav-sep{display:none}
+      .nav-btn.logout{margin-top:.3rem; justify-content:center}
+    }
+    @media (max-width: 420px){ .brand-tag{display:none} .brand-name{font-size:1.2rem} }
 
     /* ===== KONTEN ===== */
     .page{position:relative; z-index:1; max-width:1300px; margin:0 auto; padding:1.2rem 1rem 3rem}
@@ -142,21 +191,30 @@
   {{-- HEADER / NAVIGASI --}}
   <header class="topbar">
     <div class="inner">
-      <a href="{{ url('/paket') }}" class="brand">
-        {{-- GANTI path logo sesuai punyamu --}}
-        <img src="{{ asset('images/logo.png') }}" alt="Saflorist">
-        <span>Katalog Buket</span>
+      <a href="{{ route('shop.catalog') }}" class="brand" aria-label="Saflorist - beranda katalog">
+        <span class="brand-logo">
+          <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Saflorist</span>
+          <span class="brand-tag">Premium Flowers</span>
+        </span>
       </a>
 
-      <nav class="d-flex flex-wrap gap-2 align-items-center">
-        <a href="{{ url('/paket') }}"          class="nav-btn {{ request()->is('paket*') ? 'active' : '' }}">Paket</a>
-        <a href="{{ url('/catalog') }}"        class="nav-btn {{ request()->is('catalog*') ? 'active' : '' }}">Katalog</a>
-        <a href="{{ route('custom.create') }}" class="nav-btn {{ request()->routeIs('custom.*') ? 'active' : '' }}">Buat Custom</a>
-        <a href="{{ url('/orders') }}"         class="nav-btn {{ request()->is('orders*') ? 'active' : '' }}">Riwayat Pesanan</a>
-        <a href="{{ url('/profile') }}"        class="nav-btn {{ request()->is('profile*') ? 'active' : '' }}">Profil</a>
-        <form method="POST" action="{{ route('logout') }}" class="d-inline m-0">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url('/paket') }}"          class="nav-btn {{ request()->is('paket*') ? 'active' : '' }}"><i class="bi bi-box2-heart"></i>Paket</a>
+        <a href="{{ url('/catalog') }}"        class="nav-btn {{ request()->is('catalog*') ? 'active' : '' }}"><i class="bi bi-grid"></i>Katalog</a>
+        <a href="{{ route('custom.create') }}" class="nav-btn {{ request()->routeIs('custom.*') ? 'active' : '' }}"><i class="bi bi-brush"></i>Buat Custom</a>
+        <a href="{{ url('/orders') }}"         class="nav-btn {{ request()->is('orders*') ? 'active' : '' }}"><i class="bi bi-receipt"></i>Riwayat Pesanan</a>
+        <a href="{{ url('/profile') }}"        class="nav-btn {{ request()->is('profile*') ? 'active' : '' }}"><i class="bi bi-person"></i>Profil</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <form method="POST" action="{{ route('logout') }}" class="m-0">
           @csrf
-          <button type="submit" class="nav-btn">Keluar</button>
+          <button type="submit" class="nav-btn logout"><i class="bi bi-box-arrow-right"></i>Keluar</button>
         </form>
       </nav>
     </div>
@@ -201,12 +259,19 @@
     @if ($products->count())
       <div class="row g-4 justify-content-center">
         @foreach ($products as $p)
+          @php
+            $pImage = $p->image ?? $p->image_path;
+            $pPrice = $p->price_start ?? $p->price;
+            $orderUrl = \Illuminate\Support\Facades\Route::has('shop.order.create')
+                ? route('shop.order.create', $p)
+                : route('custom.create', ['produk' => $p->slug]);
+          @endphp
           <div class="col-12 col-sm-6 col-lg-3">
             <article class="p-card">
 
               <div class="p-img">
-                @if ($p->image_path)
-                  <img src="{{ asset('storage/' . $p->image_path) }}" alt="{{ $p->name }}">
+                @if ($pImage)
+                  <img src="{{ asset('storage/' . $pImage) }}" alt="{{ $p->name }}">
                 @else
                   <i class="bi bi-{{ $p->category->icon ?? 'flower1' }}" aria-hidden="true"></i>
                 @endif
@@ -220,8 +285,8 @@
                   @if ($p->is_ready) · <span class="badge-ready">Ready</span> @endif
                 </div>
 
-                @if (isset($p->price))
-                  <span class="p-price">Rp {{ number_format($p->price, 0, ',', '.') }}</span>
+                @if (! is_null($pPrice))
+                  <span class="p-price">Mulai Rp {{ number_format($pPrice, 0, ',', '.') }}</span>
                 @endif
 
                 @if ($p->sold_count > 0)
@@ -229,7 +294,7 @@
                 @endif
 
                 <div class="p-actions">
-                  <a href="{{ route('shop.order.create', ['product' => $p->slug]) }}" class="btn-rose w-100">Pesan</a>  
+                  <a href="{{ $orderUrl }}" class="btn-rose w-100">Pesan</a>
                 </div>
               </div>
 
@@ -273,6 +338,21 @@
         leaf.style.filter = 'hue-rotate(' + (Math.random() * 40 - 20) + 'deg) brightness(' + (0.85 + Math.random() * 0.4) + ')';
         box.appendChild(leaf);
       }
+    })();
+
+    // Menu mobile: buka/tutup, tutup saat klik di luar atau tekan Esc
+    (function () {
+      var btn = document.getElementById('menuToggle');
+      var menu = document.getElementById('navLinks');
+      if (!btn || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.querySelector('i').className = open ? 'bi bi-x-lg' : 'bi bi-list';
+      }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+      document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
     })();
   </script>
 </body>

@@ -4,6 +4,11 @@
 @section('heading', 'Pesan Buket')
 
 @section('content')
+@php
+    $productImage = $product->image ?? $product->image_path;
+    $productPrice = $product->price_start ?? $product->price;
+@endphp
+
 <div class="row justify-content-center py-2">
     <div class="col-lg-8 col-md-10">
         <div class="card-saf p-4 p-md-5">
@@ -11,8 +16,8 @@
             <div class="row g-4 align-items-center mb-4">
                 <div class="col-sm-4">
                     <div class="ratio ratio-1x1 rounded-4 overflow-hidden d-flex align-items-center justify-content-center" style="background:#f3e6ea">
-                        @if ($product->image_path)
-                            <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" style="object-fit:cover">
+                        @if ($productImage)
+                            <img src="{{ asset('storage/' . $productImage) }}" alt="{{ $product->name }}" style="object-fit:cover">
                         @else
                             <div class="d-flex align-items-center justify-content-center fs-1" style="color:#c2577a">
                                 <i class="bi bi-{{ $product->category->icon ?? 'flower1' }}"></i>
@@ -23,8 +28,8 @@
                 <div class="col-sm-8">
                     <h3 class="mb-1">{{ $product->name }}</h3>
                     <p class="meta mb-2">{{ $product->category->name ?? 'Buket' }}</p>
-                    @if (! is_null($product->price))
-                        <div class="fs-4 fw-bold">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
+                    @if (! is_null($productPrice))
+                        <div class="fs-4 fw-bold">Rp {{ number_format($productPrice, 0, ',', '.') }}</div>
                     @else
                         <div class="fw-bold">Harga dikonfirmasi admin setelah pesanan dibuat</div>
                     @endif
@@ -54,10 +59,10 @@
                     </div>
                 </div>
 
-                @if (! is_null($product->price))
+                @if (! is_null($productPrice))
                     <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
                         <span class="fw-bold">Total</span>
-                        <span class="fs-4 fw-bold" id="total-text">Rp {{ number_format($product->price, 0, ',', '.') }}</span>
+                        <span class="fs-4 fw-bold" id="total-text">Rp {{ number_format($productPrice, 0, ',', '.') }}</span>
                     </div>
                 @endif
 
@@ -75,7 +80,7 @@
     (function () {
         var qty = document.getElementById('qty');
         var total = document.getElementById('total-text');
-        var price = {{ is_null($product->price) ? 'null' : (int) $product->price }};
+        var price = {{ is_null($productPrice) ? 'null' : (int) $productPrice }};
 
         function clamp(v) { v = parseInt(v, 10); if (isNaN(v) || v < 1) v = 1; return v > 99 ? 99 : v; }
         function render() {

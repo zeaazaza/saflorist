@@ -2,10 +2,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Order, Product, User};
+use App\Models\{Order, Payment, Product, User};
 use App\Services\OrderService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB, Hash};
+use Illuminate\Support\Facades\{Auth, DB, Hash};
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -30,7 +30,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load('user', 'items.product', 'logs');
+        $order->load('user', 'items.product', 'logs', 'payments');
         return view('admin.orders.show', compact('order'));
     }
 
@@ -53,17 +53,59 @@ class OrderController extends Controller
         return back()->with('ok', 'Harga & ongkir disimpan.');
     }
 
+    // Catat pembayaran tunai / QRIS oleh kasir.
+    public function pay(Request $r, Order $order)
+    {
+        $d = $r->validate([
+            'method' => ['required', Rule::in(['tunai', 'qris'])],
+            'amount' => 'required|integer|min:1',
+            'note'   => 'nullable|string|max:200',
+        ]);
+
+        DB::transaction(function () use ($order, $d) {
+            // Kunci baris supaya dua kasir tidak mencatat bersamaan.
+            $o = Order::lockForUpdate()->findOrFail($order->id);
+            $sisa = $o->total - $o->paid_amount;
+
+            abort_if($o->status === 'dibatalkan', 422, 'Pesanan sudah dibatalkan.');
+            abort_if($sisa <= 0, 422, 'Pesanan sudah lunas.');
+            abort_if($d['amount'] > $sisa, 422, 'Nominal melebihi sisa tagihan (Rp' . number_format($sisa, 0, ',', '.') . ').');
+
+            Payment::create([
+                'order_id'    => $o->id,
+                'amount'      => $d['amount'],
+                'method'      => $d['method'],
+                'status'      => 'berhasil',
+                'note'        => $d['note'] ?? null,
+                'verified_by' => Auth::id(),
+                'paid_at'     => now(),
+            ]);
+
+            $o->paid_amount += $d['amount'];
+            $o->payment_status = $o->paid_amount >= $o->total ? 'lunas' : 'dp';
+            $o->save();
+
+            $o->logs()->create([
+                'status'     => $o->status,
+                'note'       => 'Pembayaran ' . strtoupper($d['method']) . ' Rp' . number_format($d['amount'], 0, ',', '.') . ' dicatat kasir',
+                'created_by' => Auth::id(),
+            ]);
+        });
+
+        return back()->with('ok', 'Pembayaran dicatat.');
+    }
+
     public function substitute(Request $r, Order $order)
     {
         $d = $r->validate(['substitute_note' => 'required|string|max:300']);
         $order->update($d + ['substitute_status' => 'menunggu']);
-        $order->logs()->create(['status' => $order->status, 'note' => 'Usulan bunga pengganti: ' . $d['substitute_note'], 'created_by' => auth()->id()]);
+        $order->logs()->create(['status' => $order->status, 'note' => 'Usulan bunga pengganti: ' . $d['substitute_note'], 'created_by' => Auth::id()]);
         return back()->with('ok', 'Usulan dikirim ke pelanggan.');
     }
 
     public function create()
     {
-        return view('admin.orders.create', ['products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'price'])]);
+        return view('admin.orders.create', ['products' => Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'price_start'])]);
     }
 
     public function store(Request $r)
@@ -84,8 +126,8 @@ class OrderController extends Controller
             $sub = 0; $rows = [];
             foreach ($d['items'] as $i) {
                 $p = $products[$i['product_id']];
-                $sub += $p->price * $i['qty'];
-                $rows[] = ['product_id' => $p->id, 'qty' => $i['qty'], 'price' => $p->price, 'subtotal' => $p->price * $i['qty']];
+                $sub += $p->price_start * $i['qty'];
+                $rows[] = ['product_id' => $p->id, 'qty' => $i['qty'], 'price' => $p->price_start, 'subtotal' => $p->price_start * $i['qty']];
             }
             $fee = $d['fulfillment'] === 'antar' ? ($d['shipping_fee'] ?? 0) : 0;
             $o = Order::create([
@@ -95,7 +137,7 @@ class OrderController extends Controller
                 'payment_status' => 'belum', 'status' => 'dikonfirmasi', 'notes' => $d['notes'] ?? null,
             ]);
             $o->items()->createMany($rows);
-            $o->logs()->create(['status' => 'dikonfirmasi', 'note' => 'Pesanan manual (kasir)', 'created_by' => auth()->id()]);
+            $o->logs()->create(['status' => 'dikonfirmasi', 'note' => 'Pesanan manual (kasir)', 'created_by' => Auth::id()]);
             return $o;
         });
         return redirect()->route('admin.orders.show', $order)->with('ok', "Pesanan {$order->code} dibuat.");
