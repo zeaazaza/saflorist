@@ -12,12 +12,12 @@
             --rose-dark:#b55468;
             --pink-soft:#fbe3e8;
             --green-dark:#2f4a3f;
-            --sf-sage:#8fae93;
+            --sf-sage:#9ab89e;
             --sf-green:#2C4C3B;
             --muted:#7a6f72;
         }
         html {
-            font-size: 14px;
+            font-size: 13px;
         }
         body {
             font-family:'Lato',sans-serif;
@@ -30,18 +30,19 @@
             color:var(--green-dark);
         }
 
-        /* sticky Header berwarna hijau */
+        /* sticky Header berwarna sage */
         .header-saf {
-            background-color: var(--sf-green);
+            background-color: var(--sf-sage);
             position: sticky;
             top: 0;
             z-index: 1030;
-            box-shadow: 0 4px 16px rgba(25, 45, 37, 0.22);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 4px 16px rgba(72, 102, 78, 0.16);
             padding: 8px 0;
             margin-bottom: 18px;
         }
         .header-logo {
-            height: 50px;
+            height: 46px;
             width: auto;
             border-radius: 8px;
             background: #fff;
@@ -50,18 +51,19 @@
         }
         .header-heading {
             font-family: 'Playfair Display', serif;
-            color: #ffffff;
-            font-size: 1.6rem;
+            color: var(--green-dark);
+            font-size: 1.42rem;
             font-weight: 700;
             line-height: 1.2;
             margin-bottom: 0;
         }
         .header-saf .btn {
-            padding: 5px 12px;
-            font-size: 0.875rem;
+            padding: 7px 15px;
+            font-size: 0.95rem;
+            border-radius: 8px;
         }
         .header-saf .btn-outline-rose {
-            border-color: rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.9);
             color: var(--sf-green);
             background: rgba(255, 255, 255, 0.96);
             font-weight: 600;
@@ -79,7 +81,7 @@
         .btn-outline-rose:hover { background:var(--rose); color:#fff; }
         .card { border:0; border-radius:14px; background:rgba(255,255,255,.92); box-shadow:0 6px 20px rgba(201,102,122,.12); }
         .price { color:var(--rose-dark); font-weight:700; }
-        .meta { color:var(--muted); font-size:.9rem; }
+        .meta { color:var(--muted); font-size:.875rem; }
         .form-control:focus,.form-select:focus { border-color:var(--rose); box-shadow:0 0 0 .2rem rgba(201,102,122,.2); }
         .form-check-input:checked { background-color:var(--rose); border-color:var(--rose); }
         .btn-saf { background: linear-gradient(135deg, #D36B7A 0%, #c25a69 100%); color: #fff; border: 0; border-radius: 9px; padding: 8px 18px; font-weight: 600; box-shadow: 0 4px 15px rgba(211,107,122,.3); transition: all .3s; }

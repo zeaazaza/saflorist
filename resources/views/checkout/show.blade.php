@@ -76,7 +76,7 @@
                         name="notes"
                         class="form-control"
                         rows="2"
-                        placeholder="Contoh: titip ke resepsionis atau pesan kartu ucapan..."
+                        placeholder="Contoh: titip ke resepsionis..."
                     >{{ old('notes', $order->notes) }}</textarea>
                 </div>
 
