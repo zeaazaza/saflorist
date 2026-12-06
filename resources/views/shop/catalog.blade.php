@@ -15,17 +15,16 @@
       --rose:#c2577a;
       --rose-dark:#a2405f;
       --plum:#4a3b2f;
-      --sage:#cfe0d5;        /* hijau lembut untuk navbar */
+      --sage:#cfe0d5;
       --sage-light:#e4efe8;
-      --sage-ink:#3d5d4b;    /* teks/ikon di atas sage */
+      --sage-ink:#3d5d4b;
     }
     *{box-sizing:border-box}
     body{
       margin:0; font-family:'Lato',sans-serif; color:#3b332b; min-height:100vh;
-      /* GANTI path gambar ini dengan background yang dipakai halaman /paket */
       background:
-        linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)),
-        url("{{ asset('images/bg-bunga.jpg') }}") center/cover fixed no-repeat,
+        linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.22)),
+        url("{{ asset('images/bgPelanggan.jpg') }}") center/cover fixed no-repeat,
         #e9d9d9;
     }
 
@@ -40,7 +39,7 @@
       animation-timing-function:linear, ease-in-out;
       animation-iteration-count:infinite, infinite;
     }
-    .leaf::after{ /* tulang daun */
+    .leaf::after{
       content:""; position:absolute; left:10%; top:48%; width:80%; height:1px;
       background:rgba(255,255,255,.35); transform:rotate(-45deg); transform-origin:left center;
     }
@@ -69,7 +68,6 @@
       box-shadow:0 10px 28px rgba(61,93,75,.16), inset 0 1px 0 rgba(255,255,255,.75);
     }
 
-    /* Merek: logo Saflorist + nama */
     .brand{display:flex; align-items:center; gap:.75rem; text-decoration:none; min-width:0}
     .brand-logo{
       width:48px; height:48px; flex:none; border-radius:15px; overflow:hidden; background:#fff;
@@ -77,13 +75,12 @@
     }
     .brand-logo img{
       width:100%; height:100%; object-fit:cover; display:block;
-      transform:scale(2.6); transform-origin:50% 36%;   /* memperbesar bunga mawar pada logo, teks logo tersembunyi */
+      transform:scale(2.6); transform-origin:50% 36%;
     }
     .brand-text{display:flex; flex-direction:column; line-height:1}
     .brand-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1.4rem; letter-spacing:.06em; color:#2f4a3b; text-transform:uppercase}
     .brand-tag{font-size:.58rem; letter-spacing:.34em; color:var(--rose); margin-top:5px; font-weight:700; text-transform:uppercase}
 
-    /* Menu */
     .nav-links{display:flex; align-items:center; gap:.2rem}
     .nav-sep{width:1px; height:22px; background:rgba(61,93,75,.22); margin:0 .45rem}
     .nav-btn{
@@ -100,7 +97,6 @@
     .nav-btn.logout{background:rgba(255,255,255,.65); border:1px solid rgba(61,93,75,.2)}
     .nav-btn.logout:hover{background:#fff}
 
-    /* Tombol menu (mobile) */
     .menu-toggle{
       display:none; width:44px; height:44px; border:0; border-radius:14px; cursor:pointer;
       background:rgba(255,255,255,.7); color:var(--sage-ink); font-size:1.5rem; line-height:1;
@@ -126,10 +122,10 @@
     .page{position:relative; z-index:1; max-width:1300px; margin:0 auto; padding:1.2rem 1rem 3rem}
 
     .glass{
-      background:rgba(255,255,255,.45);
+      background:rgba(255,255,255,.55);
       backdrop-filter:blur(12px) saturate(140%);
       -webkit-backdrop-filter:blur(12px) saturate(140%);
-      border:1px solid rgba(255,255,255,.7);
+      border:1px solid rgba(255,255,255,.75);
       box-shadow:0 10px 32px rgba(0,0,0,.1);
     }
     .hero{border-radius:28px; padding:2.4rem 1.5rem; text-align:center}
@@ -160,18 +156,18 @@
     /* ===== KARTU PRODUK (kaca) ===== */
     .p-card{
       border-radius:18px; overflow:hidden; height:100%; display:flex; flex-direction:column;
-      background:rgba(255,255,255,.55);
+      background:rgba(255,255,255,.62);
       backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-      border:1px solid rgba(255,255,255,.75);
+      border:1px solid rgba(255,255,255,.8);
       box-shadow:0 8px 22px rgba(0,0,0,.12);
       transition:transform .25s, box-shadow .25s;
     }
     .p-card:hover{transform:translateY(-6px); box-shadow:0 16px 30px rgba(0,0,0,.18)}
     .p-img{
-      aspect-ratio:1/1; background:rgba(233,227,218,.8);
+      aspect-ratio:1/1; background:rgba(233,227,218,.8); overflow:hidden;
       display:flex; align-items:center; justify-content:center; font-size:3.5rem; color:var(--rose);
     }
-    .p-img img{width:100%; height:100%; object-fit:cover}
+    .p-img img{width:100%; height:100%; object-fit:cover; display:block}
     .p-body{padding:.9rem .8rem 1rem; text-align:center; display:flex; flex-direction:column; gap:.35rem; flex:1}
     .p-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1rem; margin:0; color:#2f2a25}
     .p-meta{font-size:.8rem; color:#6f665c}
@@ -255,8 +251,34 @@
       <small>Pilih buket yang paling cocok untukmu</small>
     </div>
 
-    {{-- GRID PRODUK --}}
+{{-- GRID PRODUK --}}
     @if ($products->count())
+      @php
+        $photoByName = [
+            'royal gleam'           => 'royal-gleam.jpg',
+            'satin ruffle'          => 'satin-ruffle.jpg',
+            'royal red bloom'       => 'royal-red-bloom.jpg',
+            'aurielle'              => 'aurielle.jpg',
+            'floral confetti'       => 'floral-confetti.jpg',
+            'sun flower bouquet'    => 'sun-flower-bouquet.jpg',
+            'bloom box'             => 'bloom-box.jpg',
+            'flower box pelantikan' => 'flower-box-pelantikan.jpg',
+            'teddy bloom bag'       => 'teddy-bloom-bag.jpg',
+            "bear fleur d'amour"    => 'bear-fleur-damour.jpg',
+            'teddy bloom'           => 'teddy-bloom.jpg',
+            'misty bloom'           => 'misty-bloom.jpg',
+            'simple graduation'     => 'simple-graduation.jpg',
+            'graduation royale'     => 'graduation-royale.jpg',
+            'pinky graduation'      => 'pinky-graduation.jpg',
+            'satin single rich'     => 'satin-single-rich.jpg',
+            'crimson treasure'      => 'crimson-treasure.jpg',
+            'green wealth bloom'    => 'green-wealth-bloom.jpg',
+            'large snack mix'       => 'large-snack-mix.jpg',
+            'snack tart'            => 'snack-tart.jpg',
+            'milky way bouquet'     => 'milky-way-bouquet.jpg',
+        ];
+      @endphp
+
       <div class="row g-4 justify-content-center">
         @foreach ($products as $p)
           @php
@@ -265,13 +287,42 @@
             $orderUrl = \Illuminate\Support\Facades\Route::has('shop.order.create')
                 ? route('shop.order.create', $p)
                 : route('custom.create', ['produk' => $p->slug]);
+
+            // Cari foto di public/images/katalog: nama produk (map di atas), lalu slug nama, lalu slug produk.
+            // Hanya dipakai kalau filenya benar-benar ada, jadi tidak ada gambar rusak.
+            $key    = strtolower(trim($p->name));
+            $imgSrc = null;
+            $files  = [];
+            if (!empty($photoByName[$key])) {
+                $files[] = $photoByName[$key];
+            }
+            foreach (array_unique(array_filter([\Illuminate\Support\Str::slug($p->name), $p->slug])) as $base) {
+                foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                    $files[] = $base . '.' . $ext;
+                }
+            }
+            foreach ($files as $f) {
+                if (is_file(public_path('images/katalog/' . $f))) {
+                    $imgSrc = asset('images/katalog/' . $f);
+                    break;
+                }
+            }
+
+            // Cadangan: path dari kolom products.image (images/... atau storage/...)
+            if (!$imgSrc && !empty($pImage)) {
+                $clean = ltrim($pImage, '/');
+                $rel   = \Illuminate\Support\Str::startsWith($clean, ['images/', 'storage/']) ? $clean : 'storage/' . $clean;
+                if (is_file(public_path($rel))) {
+                    $imgSrc = asset($rel);
+                }
+            }
           @endphp
           <div class="col-12 col-sm-6 col-lg-3">
             <article class="p-card">
 
               <div class="p-img">
-                @if ($pImage)
-                  <img src="{{ asset('storage/' . $pImage) }}" alt="{{ $p->name }}">
+                @if ($imgSrc)
+                  <img src="{{ $imgSrc }}" alt="{{ $p->name }}">
                 @else
                   <i class="bi bi-{{ $p->category->icon ?? 'flower1' }}" aria-hidden="true"></i>
                 @endif
@@ -315,11 +366,9 @@
         <a href="{{ url('/catalog') }}" class="btn-line">Lihat semua buket</a>
       </div>
     @endif
-
   </main>
 
   <script>
-    // Membuat daun jatuh hijau dengan ukuran, kecepatan, dan posisi acak
     (function () {
       var box = document.getElementById('leaves');
       if (!box) return;
@@ -340,7 +389,6 @@
       }
     })();
 
-    // Menu mobile: buka/tutup, tutup saat klik di luar atau tekan Esc
     (function () {
       var btn = document.getElementById('menuToggle');
       var menu = document.getElementById('navLinks');

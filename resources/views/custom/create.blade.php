@@ -22,18 +22,17 @@
 @endphp
 
 <style>
-/* LATAR FOTO (sama dengan halaman lain) */
+/* LATAR FOTO (disamakan dengan katalog & paket) */
 body::before {
     content: "";
     position: fixed; inset: 0; z-index: -2;
-    background: url('{{ asset('images/bg-saflorist.jpg') }}') center / cover no-repeat;
-    filter: blur(2px) saturate(1.05);
-    transform: scale(1.05);
+    background:
+        linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22)),
+        url("{{ asset('images/bgPelanggan.jpg') }}") center / cover fixed no-repeat,
+        #e9d9d9;
 }
 body::after {
-    content: "";
-    position: fixed; inset: 0; z-index: -1;
-    background: linear-gradient(rgba(253, 241, 243, .28), rgba(251, 227, 232, .18));
+    content: none;
 }
 
 .form-glass, .ringkasan-card {
@@ -241,7 +240,6 @@ body::after {
         const selectedType = document.querySelector('input[name="flower_type"]:checked')?.value || '';
         const isSatin = selectedType === SATIN_TYPE;
 
-        // 1. Jenis Bunga: hanya Mawar yang aktif jika Satin
         const flowerInputs = [...document.querySelectorAll('input[name="flower"]')];
         const mawarInput = flowerInputs.find(el => el.value === SATIN_FLOWER);
 
@@ -261,7 +259,6 @@ body::after {
             mawarInput.checked = true;
         }
 
-        // 2. Warna Bunga: nonaktif & reset jika Satin
         const colorInputs = [...document.querySelectorAll('input[name="color"]')];
         colorInputs.forEach(input => {
             if (isSatin) {
@@ -272,7 +269,6 @@ body::after {
             }
         });
 
-        // 3. Warna Lilitan Pita: muncul & aktif hanya jika Satin
         const satinWrapper = document.getElementById('satin-color-wrapper');
         const satinInputs = [...document.querySelectorAll('.satin-color-input')];
 

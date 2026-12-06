@@ -17,6 +17,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            CatalogSeeder::class,
+        ]);
+
         // 1. Akun Pengguna
         User::updateOrCreate(
             ['email' => 'admin@saflorist.test'],

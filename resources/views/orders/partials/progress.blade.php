@@ -13,13 +13,14 @@
 
     // Peta status database -> urutan langkah. Tambahkan alias di sini jika nama status berbeda.
     $map = [
-        'dipesan' => 0, 'menunggu' => 0, 'menunggu_konfirmasi' => 0, 'menunggu_pembayaran' => 0, 'pending' => 0,
+        'dipesan' => 0, 'menunggu' => 0, 'menunggu_konfirmasi' => 0, 'pending' => 0,
         'dikonfirmasi' => 1,
         'diproses' => 2, 'dikerjakan' => 2,
         'siap' => 3, 'siap_diambil' => 3, 'siap_diantar' => 3, 'dikirim' => 3, 'diantar' => 3,
         'selesai' => 4,
     ];
-    $idx = $map[$cur] ?? 0;
+    // status lain (menunggu_pembayaran, dp_diterima, lunas) mengikuti OrderService::stage()
+    $idx = $map[$cur] ?? \App\Services\OrderService::stage($cur);
 @endphp
 
 @once

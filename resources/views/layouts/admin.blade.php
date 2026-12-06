@@ -256,9 +256,6 @@
             @if (Route::has('admin.reports.index'))
                 <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}"><i class="bi bi-file-earmark-bar-graph"></i> Laporan</a>
             @endif
-            @if (Route::has('admin.settings.index'))
-                <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="bi bi-gear"></i> Pengaturan</a>
-            @endif
         </nav>
 
         <div class="sf-user mt-auto">
