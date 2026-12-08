@@ -84,6 +84,11 @@ Route::middleware('auth')->group(function () {
 Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
 
+#tamu menekan "Beli": diarahkan login dulu, lalu kembali ke detail paket (url.intended)
+Route::middleware('auth')->get('/paket/{package}/beli', function (\App\Models\Package $package) {
+    return redirect()->route('packages.show', $package);
+});
+
 #anggota 4 & CRUD Admin (wajib admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -112,10 +117,21 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
 });
 
+Route::get('/storage/{path}', function (string $path) {
+    $base = realpath(storage_path('app/public'));
+    $file = realpath($base.'/'.$path);
+
+    abort_unless($file && str_starts_with($file, $base.DIRECTORY_SEPARATOR) && is_file($file), 404);
+
+    return response()->file($file);
+})->where('path', '.*');
+
 #anggota 3: kode pesanan, tracking, admin pesanan
 require __DIR__.'/orders.php';
 
 #anggota 5: pembayaran
 Route::middleware('auth')->get('/bayar/{order}', [TesBayarController::class, 'show'])->name('payment.show');
+Route::middleware('auth')->post('/bayar/{order}/token', [TesBayarController::class, 'token'])->name('payment.token');
+Route::middleware('auth')->post('/orders/{order}/batal', \App\Http\Controllers\OrderCancelController::class)->name('orders.cancel');
 Route::post('/midtrans/notification', [MidtransController::class, 'notification'])
     ->withoutMiddleware([VerifyCsrfToken::class]);

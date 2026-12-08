@@ -49,27 +49,35 @@ class MidtransController extends Controller
                 $payment->update(['status' => 'berhasil', 'paid_at' => now()]);
 
                 $order = $payment->order;
-                $order->paid_amount = (int) $order->paid_amount + (int) $payment->amount;
-                $isLunas = $order->paid_amount >= (int) $order->total;
+                $order->paid_amount += $payment->amount;
+                $order->payment_status = $order->paid_amount >= $order->total ? 'lunas' : 'dp';
 
-                $order->payment_status = $isLunas ? 'lunas' : 'dp';
-                $order->payment_method = 'midtrans';
-
-                // Sinkronkan status utama pesanan jika masih dalam tahap menunggu pembayaran
-                $waitingStatuses = ['menunggu_konfirmasi', 'dikonfirmasi', 'menunggu_pembayaran', 'dp_diterima'];
-                if (in_array($order->status, $waitingStatuses, true)) {
-                    $order->status = $isLunas ? 'lunas' : 'dp_diterima';
+                // status pesanan: DP 50% masuk -> dp_diterima (admin bisa langsung memproses),
+                // lunas -> lunas. Pesanan yang sudah diproses/dibatalkan tidak diubah.
+                $statusLama = $order->status;
+                if (in_array($statusLama, ['menunggu_konfirmasi', 'dikonfirmasi', 'menunggu_pembayaran', 'dp_diterima'], true)) {
+                    $order->status = $order->payment_status === 'lunas' ? 'lunas' : 'dp_diterima';
                 }
-
                 $order->save();
+
+                $sisa = max(0, $order->total - $order->paid_amount);
+                $note = 'Pembayaran Midtrans Rp' . number_format($payment->amount, 0, ',', '.') . ' berhasil';
+                if ($sisa > 0) {
+                    $note .= '. DP diterima, sisa Rp' . number_format($sisa, 0, ',', '.') . ' dilunasi sebelum pesanan diambil/diantar';
+                } else {
+                    $note .= '. Pesanan lunas';
+                }
+                if ($statusLama === 'dibatalkan') {
+                    $note .= ' (masuk setelah pesanan dibatalkan, DP tidak dikembalikan)';
+                }
 
                 // catat di timeline pesanan (seperti pembayaran kasir)
                 $order->logs()->create([
                     'status'     => $order->status,
-                    'note'       => 'Pembayaran Midtrans Rp' . number_format($payment->amount, 0, ',', '.') . ' berhasil',
+                    'note'       => $note,
                     'created_by' => null,
                 ]);
-            } elseif (in_array($status, ['deny', 'expire', 'cancel'], true) && $payment->status === 'pending') {
+            } elseif (in_array($status, ['deny', 'expire', 'cancel']) && $payment->status === 'pending') {
                 $payment->update(['status' => 'gagal']);
             }
         });

@@ -27,8 +27,6 @@
     .pd-meta{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.8rem; color:#6f665c}
     .pd-meta i{color:#c2577a; margin-right:.3rem}
     .pd-meta .ok,.pd-meta .ok i{color:#2f7a4a; font-weight:700}
-    .pd-more{margin-top:.6rem; font-size:.8rem; color:#8a8078}
-    .pd-more a{color:#a2405f; font-weight:700}
 </style>
 @php
     // Foto produk: cari di public/images/katalog (slug nama / slug produk), cadangan kolom products.image.
@@ -113,7 +111,12 @@
                     <span><i class="bi bi-flower2"></i> Dirangkai manual</span>
                     <span><i class="bi bi-truck"></i> Ambil atau diantar</span>
                 </div>
-                <div class="pd-more">Ingin ganti warna atau tambah boneka? <a href="{{ route('custom.create') }}">Buat custom</a></div>
+                <div class="mt-3">
+                    <a class="wa-ask" target="_blank" rel="noopener"
+                       href="{{ 'https://wa.me/' . preg_replace('/\D+/', '', (string) config('services.wa_admin', '6287822707628')) . '?text=' . rawurlencode('Halo admin Saflorist, saya mau bertanya tentang buket ' . $product->name . '.') }}">
+                        <i class="bi bi-whatsapp"></i> Tanya admin tentang buket ini
+                    </a>
+                </div>
             </div>
 
             @if ($errors->any())

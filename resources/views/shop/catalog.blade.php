@@ -74,8 +74,7 @@
       box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(61,93,75,.18);
     }
     .brand-logo img{
-      width:100%; height:100%; object-fit:cover; display:block;
-      transform:scale(2.6); transform-origin:50% 36%;
+      width:100%; height:100%; object-fit:contain; display:block; padding:2px;
     }
     .brand-text{display:flex; flex-direction:column; line-height:1}
     .brand-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1.4rem; letter-spacing:.06em; color:#2f4a3b; text-transform:uppercase}
@@ -164,10 +163,11 @@
     }
     .p-card:hover{transform:translateY(-6px); box-shadow:0 16px 30px rgba(0,0,0,.18)}
     .p-img{
-      aspect-ratio:1/1; background:rgba(233,227,218,.8); overflow:hidden;
+      aspect-ratio:4/5; background:rgba(233,227,218,.8); overflow:hidden;
       display:flex; align-items:center; justify-content:center; font-size:3.5rem; color:var(--rose);
     }
-    .p-img img{width:100%; height:100%; object-fit:cover; display:block}
+    /* foto selalu memenuhi kotak (tanpa pita abu di sisi); fokus agak ke atas supaya buket tidak terpotong */
+    .p-img img{width:100%; height:100%; max-width:none; object-fit:cover !important; object-position:center 35%; display:block}
     .p-body{padding:.9rem .8rem 1rem; text-align:center; display:flex; flex-direction:column; gap:.35rem; flex:1}
     .p-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1rem; margin:0; color:#2f2a25}
     .p-meta{font-size:.8rem; color:#6f665c}
@@ -177,7 +177,29 @@
     .p-actions{margin-top:auto; padding-top:.6rem}
 
     .pagination{--bs-pagination-active-bg:var(--rose); --bs-pagination-active-border-color:var(--rose); --bs-pagination-color:var(--rose-dark)}
-  </style>
+  
+    /* ===== PAGINATION KAPSUL (tanpa tulisan "Showing"; nomor tampil di HP juga) ===== */
+    nav.justify-items-center { width: 100%; justify-content: center !important; margin-top: 1.4rem; }
+    nav.justify-items-center > .d-sm-none { display: none !important; }
+    nav.justify-items-center > .flex-sm-fill { display: flex !important; justify-content: center !important; flex: 0 1 auto !important; }
+    nav.justify-items-center .flex-sm-fill > div.small { display: none !important; }
+    nav.justify-items-center .flex-sm-fill > div:last-child {
+        background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: .4rem .55rem;
+        box-shadow: 0 8px 22px rgba(0,0,0,.10); max-width: 100%;
+    }
+    .pagination { gap: .35rem; flex-wrap: wrap; justify-content: center; margin: 0; }
+    .pagination .page-link {
+        min-width: 38px; height: 38px; padding: 0 .85rem; display: inline-flex; align-items: center; justify-content: center;
+        border: 0; border-radius: 999px !important; margin: 0 !important; background: rgba(255,255,255,.9);
+        color: #a2405f; font-weight: 700; font-size: .88rem; box-shadow: 0 2px 8px rgba(176,74,104,.14);
+        transition: background .2s, color .2s, transform .15s, box-shadow .2s;
+    }
+    .pagination .page-link:hover { background: #fff; color: #7e2f48; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(176,74,104,.22); }
+    .pagination .page-link:focus { box-shadow: 0 0 0 .2rem rgba(176,74,104,.25); }
+    .pagination .page-item.active .page-link { background: linear-gradient(135deg, #c95f7e, #b04a68); color: #fff; box-shadow: 0 6px 14px rgba(176,74,104,.38); }
+    .pagination .page-item.disabled .page-link { opacity: .45; background: rgba(255,255,255,.6); box-shadow: none; transform: none; }
+</style>
 </head>
 <body>
 
@@ -189,7 +211,7 @@
     <div class="inner">
       <a href="{{ route('shop.catalog') }}" class="brand" aria-label="Saflorist - beranda katalog">
         <span class="brand-logo">
-          <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist">
+          <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist">
         </span>
         <span class="brand-text">
           <span class="brand-name">Saflorist</span>
@@ -202,16 +224,21 @@
       </button>
 
       <nav class="nav-links" id="navLinks">
-        <a href="{{ url('/paket') }}"          class="nav-btn {{ request()->is('paket*') ? 'active' : '' }}"><i class="bi bi-box2-heart"></i>Paket</a>
-        <a href="{{ url('/catalog') }}"        class="nav-btn {{ request()->is('catalog*') ? 'active' : '' }}"><i class="bi bi-grid"></i>Katalog</a>
+        <a href="{{ route('shop.catalog') }}"  class="nav-btn {{ request()->routeIs('shop.*') ? 'active' : '' }}"><i class="bi bi-grid"></i>Katalog</a>
         <a href="{{ route('custom.create') }}" class="nav-btn {{ request()->routeIs('custom.*') ? 'active' : '' }}"><i class="bi bi-brush"></i>Buat Custom</a>
-        <a href="{{ url('/orders') }}"         class="nav-btn {{ request()->is('orders*') ? 'active' : '' }}"><i class="bi bi-receipt"></i>Riwayat Pesanan</a>
-        <a href="{{ url('/profile') }}"        class="nav-btn {{ request()->is('profile*') ? 'active' : '' }}"><i class="bi bi-person"></i>Profil</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <form method="POST" action="{{ route('logout') }}" class="m-0">
-          @csrf
-          <button type="submit" class="nav-btn logout"><i class="bi bi-box-arrow-right"></i>Keluar</button>
-        </form>
+        @auth
+          <a href="{{ url('/orders') }}"         class="nav-btn {{ request()->is('orders*') ? 'active' : '' }}"><i class="bi bi-receipt"></i>Riwayat Pesanan</a>
+          <a href="{{ url('/profile') }}"        class="nav-btn {{ request()->is('profile*') ? 'active' : '' }}"><i class="bi bi-person"></i>Profil</a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <form method="POST" action="{{ route('logout') }}" class="m-0">
+            @csrf
+            <button type="submit" class="nav-btn logout"><i class="bi bi-box-arrow-right"></i>Keluar</button>
+          </form>
+        @else
+          <span class="nav-sep" aria-hidden="true"></span>
+          <a href="{{ route('login') }}"    class="nav-btn logout"><i class="bi bi-box-arrow-in-right"></i>Masuk</a>
+          <a href="{{ route('register') }}" class="nav-btn active"><i class="bi bi-person-plus"></i>Daftar</a>
+        @endauth
       </nav>
     </div>
   </header>
@@ -224,7 +251,7 @@
       <h1>Katalog Buket</h1>
       <p>Temukan buket favoritmu. Cari berdasarkan nama atau pilih kategori yang kamu suka.</p>
 
-      <form method="GET" action="{{ url('/catalog') }}" class="filter row g-2">
+      <form method="GET" action="{{ route('shop.catalog') }}" class="filter row g-2">
         <div class="col-md-5">
           <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari buket...">
         </div>
@@ -232,6 +259,8 @@
           <select name="category" class="form-select">
             <option value="">Semua kategori</option>
             @foreach ($categories as $c)
+              {{-- disembunyikan dari dropdown (produknya tetap tampil di "Semua kategori") --}}
+              @continue($c->slug === 'bouquet-artificial')
               <option value="{{ $c->slug }}" @selected(request('category') == $c->slug)>{{ $c->name }}</option>
             @endforeach
           </select>
@@ -239,7 +268,7 @@
         <div class="col-md-3 d-flex gap-2">
           <button type="submit" class="btn-rose flex-fill">Cari</button>
           @if (request('q') || request('category'))
-            <a href="{{ url('/catalog') }}" class="btn-line">Reset</a>
+            <a href="{{ route('shop.catalog') }}" class="btn-line">Reset</a>
           @endif
         </div>
       </form>
@@ -308,12 +337,16 @@
                 }
             }
 
-            // Cadangan: path dari kolom products.image (images/... atau storage/...)
+            // Cadangan: kolom products.image dari upload admin.
+            // Cek di public/ dulu, lalu di storage/app/public (disajikan lewat route /storage).
             if (!$imgSrc && !empty($pImage)) {
                 $clean = ltrim($pImage, '/');
-                $rel   = \Illuminate\Support\Str::startsWith($clean, ['images/', 'storage/']) ? $clean : 'storage/' . $clean;
-                if (is_file(public_path($rel))) {
-                    $imgSrc = asset($rel);
+                $sp    = preg_replace('#^storage/#', '', $clean);
+
+                if (is_file(public_path($clean))) {
+                    $imgSrc = asset($clean);
+                } elseif (is_file(storage_path('app/public/' . $sp))) {
+                    $imgSrc = asset('storage/' . $sp);
                 }
             }
           @endphp
@@ -345,7 +378,9 @@
                 @endif
 
                 <div class="p-actions">
-                  <a href="{{ $orderUrl }}" class="btn-rose w-100">Pesan</a>
+                  <a href="{{ $orderUrl }}" class="btn-rose w-100">
+                    @auth Pesan @else <i class="bi bi-lock-fill me-1"></i>Masuk &amp; Pesan @endauth
+                  </a>
                 </div>
               </div>
 
@@ -363,7 +398,7 @@
         <i class="bi bi-search fs-1" style="color:var(--rose)"></i>
         <p class="mb-1 mt-2 fw-bold">Belum ada buket yang cocok</p>
         <p class="small mb-3">Coba kata kunci atau kategori lain.</p>
-        <a href="{{ url('/catalog') }}" class="btn-line">Lihat semua buket</a>
+        <a href="{{ route('shop.catalog') }}" class="btn-line">Lihat semua buket</a>
       </div>
     @endif
   </main>
@@ -403,5 +438,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
     })();
   </script>
+  {{-- tombol WhatsApp admin (juga untuk tamu) --}}
+  @include('partials.wa-float')
 </body>
 </html>

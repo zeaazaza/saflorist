@@ -131,10 +131,9 @@
         .brand-logo img {
             width:100%;
             height:100%;
-            object-fit:cover;
+            object-fit:contain;
             display:block;
-            transform:scale(2.6);
-            transform-origin:50% 36%;
+            padding:2px;
         }
         .brand-text {
             display:flex;
@@ -328,7 +327,7 @@
     <div class="inner">
         <a href="{{ url('/catalog') }}" class="brand" aria-label="Saflorist - beranda katalog">
             <span class="brand-logo">
-                <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist">
+                <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist">
             </span>
             <span class="brand-text">
                 <span class="brand-name">Saflorist</span>
@@ -350,12 +349,14 @@
             <a href="{{ route('custom.create') }}" class="nav-btn {{ request()->routeIs('custom.*') || request()->is('custom*') ? 'active' : '' }}">
                 <i class="bi bi-brush"></i>Buat Custom
             </a>
-            <a href="{{ url('/orders') }}" class="nav-btn {{ request()->is('orders*') || request()->routeIs('history.*') ? 'active' : '' }}">
-                <i class="bi bi-receipt"></i>Riwayat Pesanan
-            </a>
-            <a href="{{ url('/profile') }}" class="nav-btn {{ request()->is('profile*') || request()->routeIs('profile.*') ? 'active' : '' }}">
-                <i class="bi bi-person"></i>Profil
-            </a>
+            @auth
+                <a href="{{ url('/orders') }}" class="nav-btn {{ request()->is('orders*') || request()->routeIs('history.*') ? 'active' : '' }}">
+                    <i class="bi bi-receipt"></i>Riwayat Pesanan
+                </a>
+                <a href="{{ url('/profile') }}" class="nav-btn {{ request()->is('profile*') || request()->routeIs('profile.*') ? 'active' : '' }}">
+                    <i class="bi bi-person"></i>Profil
+                </a>
+            @endauth
 
             @auth
                 <span class="nav-sep" aria-hidden="true"></span>
@@ -367,8 +368,11 @@
                 </form>
             @else
                 <span class="nav-sep" aria-hidden="true"></span>
-                <a href="{{ route('login') }}" class="nav-btn active">
+                <a href="{{ route('login') }}" class="nav-btn logout">
                     <i class="bi bi-box-arrow-in-right"></i>Masuk
+                </a>
+                <a href="{{ route('register') }}" class="nav-btn active">
+                    <i class="bi bi-person-plus"></i>Daftar
                 </a>
             @endauth
         </nav>
@@ -429,6 +433,9 @@
         });
     })();
 </script>
+
+{{-- tombol WhatsApp admin --}}
+@include('partials.wa-float')
 
 @stack('scripts')
 

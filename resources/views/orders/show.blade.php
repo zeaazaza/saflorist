@@ -133,6 +133,85 @@
                 </div>
             @endif
 
+            {{-- Ringkasan pembayaran: DP 50% + sisa pelunasan --}}
+            @php
+                $dpNominal = (int) ceil($order->total * 0.5);
+                $dibayar   = (int) $order->paid_amount;
+                $sisaBayar = max(0, (int) $order->total - $dibayar);
+                $ditutup   = in_array($order->status, ['dibatalkan', 'selesai'], true);
+                $perluDp   = $dibayar < $dpNominal;
+                $rp        = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+            @endphp
+
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+
+            @if ($order->price_confirmed && $dibayar > 0)
+                <div class="mb-3 p-3 rounded-4" style="background:#e4efe8; border:1px solid rgba(61,93,75,.15)">
+                    <div class="d-flex justify-content-between"><span class="meta">Total pesanan</span><strong>{{ $rp($order->total) }}</strong></div>
+                    <div class="d-flex justify-content-between"><span class="meta">Sudah dibayar</span><strong>{{ $rp($dibayar) }}</strong></div>
+                    @if ($order->status === 'dibatalkan')
+                        <div class="mt-2 small fw-bold" style="color:#a2405f">Pesanan dibatalkan. DP {{ $rp($dibayar) }} hangus.</div>
+                    @elseif ($sisaBayar > 0)
+                        <div class="d-flex justify-content-between"><span class="meta">Sisa pelunasan</span><strong style="color:#a2405f">{{ $rp($sisaBayar) }}</strong></div>
+                    @endif
+                </div>
+            @endif
+
+            {{-- Belum lunas & pesanan masih berjalan: tombol ke halaman bayar (Midtrans) --}}
+            @if ($sisaBayar > 0 && ! $ditutup)
+                <div class="d-flex align-items-center gap-3 flex-wrap mb-3 p-3 rounded-4" style="background:#fde8ec; border:1px solid rgba(194,87,122,.2)">
+                    <i class="bi bi-wallet2 fs-4" style="color:#c2577a"></i>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold" style="color:#a2405f">
+                            {{ $perluDp ? 'DP 50% belum dibayar' : 'Sisa pembayaran belum dilunasi' }}
+                        </div>
+                        @if ($order->price_confirmed)
+                            <div class="small meta">
+                                @if ($perluDp)
+                                    Bayar DP {{ $rp($dpNominal - $dibayar) }} agar pesananmu bisa diproses.
+                                @else
+                                    Lunasi sisa {{ $rp($sisaBayar) }} sebelum pesanan diambil atau diantar.
+                                @endif
+                            </div>
+                        @else
+                            <div class="small meta">Harga masih menunggu konfirmasi admin. Tombol bayar akan muncul setelah harga ditetapkan.</div>
+                        @endif
+                    </div>
+                    @if ($order->price_confirmed)
+                        <a href="{{ route('payment.show', $order) }}" class="btn btn-saf px-4">
+                            <i class="bi bi-credit-card-2-front me-1"></i> {{ $perluDp ? 'Bayar DP' : 'Lunasi Sisa' }}
+                        </a>
+                    @endif
+                </div>
+            @endif
+
+            {{-- Batalkan pesanan (pelanggan) --}}
+            @unless ($ditutup)
+                <form action="{{ route('orders.cancel', $order) }}" method="POST" class="mb-3"
+                      onsubmit="return confirm('{{ $dibayar > 0 ? 'DP yang sudah dibayar akan HANGUS dan tidak dikembalikan. Yakin batalkan pesanan?' : 'Batalkan pesanan ini?' }}')">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger px-3">
+                        <i class="bi bi-x-circle me-1"></i> Batalkan Pesanan
+                    </button>
+                    @if ($dibayar > 0)
+                        <span class="small ms-2" style="color:#a2405f">DP hangus jika dibatalkan.</span>
+                    @endif
+                </form>
+            @endunless
+
+            {{-- Tanya admin soal pesanan ini --}}
+            <div class="mb-3">
+                <a class="wa-ask" target="_blank" rel="noopener"
+                   href="{{ 'https://wa.me/' . preg_replace('/\D+/', '', (string) config('services.wa_admin', '6287822707628')) . '?text=' . rawurlencode('Halo admin Saflorist, saya mau bertanya tentang pesanan ' . $order->code . '.') }}">
+                    <i class="bi bi-whatsapp"></i> Tanya admin soal pesanan ini
+                </a>
+            </div>
+
             <div class="pt-2">
                 <a href="{{ route('history.index') }}" class="btn btn-outline-saf">Kembali ke Riwayat Pesanan</a>
             </div>

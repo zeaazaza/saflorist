@@ -22,17 +22,18 @@
 @endphp
 
 <style>
-/* LATAR FOTO (disamakan dengan katalog & paket) */
+/* LATAR FOTO (sama dengan halaman lain) */
 body::before {
     content: "";
     position: fixed; inset: 0; z-index: -2;
-    background:
-        linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22)),
-        url("{{ asset('images/bgPelanggan.jpg') }}") center / cover fixed no-repeat,
-        #e9d9d9;
+    background: url('{{ asset('images/bgPelanggan.jpg') }}') center / cover no-repeat;
+    filter: blur(2px) saturate(1.05);
+    transform: scale(1.05);
 }
 body::after {
-    content: none;
+    content: "";
+    position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(rgba(253, 241, 243, .28), rgba(251, 227, 232, .18));
 }
 
 .form-glass, .ringkasan-card {
@@ -53,26 +54,44 @@ body::after {
     display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem;
 }
 
-/* PILIHAN BERBENTUK KAPSUL */
-.chip-group { display: flex; flex-wrap: wrap; gap: .5rem; }
-.chip-opt {
-    padding: .4rem 1rem; border: 1px solid #e8b9c4; border-radius: 999px;
-    background: #fff; color: #5a5054; cursor: pointer; font-size: .9rem;
-    transition: background .2s, color .2s, border-color .2s, transform .15s;
+/* ===== FORM PENGISIAN: kaca lembut, kapsul ramping ===== */
+.form-glass {
+    background: rgba(255, 255, 255, .66);
+    -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .8);
+    border-radius: 26px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .10);
 }
-.chip-opt:hover { border-color: var(--rose-dark); transform: translateY(-1px); }
-.chip-opt small { opacity: .75; margin-left: .25rem; }
-.btn-check:checked + .chip-opt { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; }
-.btn-check:focus-visible + .chip-opt { outline: 3px solid rgba(201, 102, 122, .4); outline-offset: 2px; }
+.form-glass .langkah-judul { margin: 1.6rem 0 .8rem; }
+.form-glass .langkah-judul:first-of-type { margin-top: .2rem; }
+.form-glass .langkah-judul h5 { font-size: 1.1rem; font-weight: 700; color: #4a3b2f; }
+.form-glass .langkah-no { width: 28px; height: 28px; font-size: .82rem; background: linear-gradient(135deg, #c95f7e, #b04a68); box-shadow: 0 3px 8px rgba(176, 74, 104, .3); }
+.form-glass .form-label { font-size: .86rem; font-weight: 400; color: #5d544a; margin-bottom: .45rem; }
 
-.btn-check:disabled + .chip-opt {
-    opacity: .42;
-    cursor: not-allowed;
-    background: #f5f2f3;
-    border-color: #e3d8dc;
-    color: #9a8f93;
-    transform: none;
+.chip-group { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip-opt {
+    padding: .36rem .95rem; border: 1px solid rgba(194, 87, 122, .22); border-radius: 999px;
+    background: rgba(255, 255, 255, .88); color: #4f4650; cursor: pointer; font-size: .8rem; line-height: 1.35;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+    transition: background .2s, color .2s, border-color .2s, transform .15s, box-shadow .2s;
 }
+.chip-opt:hover { border-color: #c2577a; background: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(194, 87, 122, .14); }
+.chip-opt small { font-size: .68rem; opacity: .7; margin-left: .2rem; }
+.btn-check:checked + .chip-opt {
+    background: linear-gradient(135deg, #c95f7e, #b84d6c); border-color: transparent; color: #fff; font-weight: 700;
+    box-shadow: 0 5px 12px rgba(176, 74, 104, .3);
+}
+.btn-check:checked + .chip-opt small { opacity: .9; }
+.btn-check:focus-visible + .chip-opt { outline: 3px solid rgba(194, 87, 122, .35); outline-offset: 2px; }
+.btn-check:disabled + .chip-opt {
+    opacity: .4; cursor: not-allowed; background: rgba(255, 255, 255, .35);
+    border-color: transparent; box-shadow: none; color: #9a8f93; transform: none;
+}
+
+.form-glass .form-control { border-radius: 10px; border: 1px solid rgba(0, 0, 0, .1); background: rgba(255, 255, 255, .92); font-size: .88rem; }
+.form-glass .form-control:focus { border-color: #c2577a; box-shadow: 0 0 0 .2rem rgba(194, 87, 122, .15); }
+.form-glass .btn-rose { border-radius: 10px; padding: .55rem 1.6rem !important; background: linear-gradient(135deg, #c95f7e, #b04a68); box-shadow: 0 5px 12px rgba(176, 74, 104, .32); }
+.form-glass .btn-rose:hover { color: #fff; filter: brightness(1.06); transform: translateY(-1px); }
 
 /* RINGKASAN */
 .ringkasan-card { position: sticky; top: 92px; padding: 1.25rem; }
@@ -85,11 +104,12 @@ body::after {
 .estimasi strong { color: #b0405b; font-size: 1.2rem; }
 
 .btn-reset-custom {
-    border: 1px solid #d99aa8;
-    background: #fff;
-    color: var(--rose-dark);
+    border: 1px solid #c2577a;
+    background: rgba(255, 255, 255, .9);
+    color: #a2405f;
     border-radius: 10px;
-    font-weight: 600;
+    font-weight: 700;
+    font-size: .9rem;
     transition: background .2s, color .2s, border-color .2s;
 }
 .btn-reset-custom:hover {
@@ -186,8 +206,9 @@ body::after {
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Kartu Ucapan</label>
+                {{-- kolom pesan hanya muncul jika kapsul "Kartu Ucapan" dipilih --}}
+                <div class="mb-3 {{ old('greeting_card') ? '' : 'd-none' }}" id="greeting-wrapper">
+                    <label class="form-label">Pesan Kartu Ucapan</label>
                     <textarea name="greeting_card" class="form-control" rows="3"
                               placeholder="Tulis pesan untuk penerima (opsional)">{{ old('greeting_card') }}</textarea>
                 </div>
@@ -225,6 +246,10 @@ body::after {
     const fmt = n => 'Rp' + n.toLocaleString('id-ID');
     const SATIN_TYPE = 'Bunga Lilitan Pita Satin';
     const SATIN_FLOWER = 'Mawar';
+    // Batasan warna per jenis bunga (jenis yang tidak tercantum: semua warna boleh). Tambah baris lain jika perlu.
+    const FLOWER_COLORS = { 'Lily': ['Pink', 'Putih', 'Merah Gelap'] };
+    // Warna yang disembunyikan total (bukan sekadar redup) untuk tipe bunga tertentu.
+    const TYPE_HIDE_COLORS = { 'Bunga Fresh': ['Cokelat'] };
 
     const labels = {
         flower_type: 'Tipe bunga',
@@ -240,6 +265,7 @@ body::after {
         const selectedType = document.querySelector('input[name="flower_type"]:checked')?.value || '';
         const isSatin = selectedType === SATIN_TYPE;
 
+        // 1. Jenis Bunga: hanya Mawar yang aktif jika Satin
         const flowerInputs = [...document.querySelectorAll('input[name="flower"]')];
         const mawarInput = flowerInputs.find(el => el.value === SATIN_FLOWER);
 
@@ -259,16 +285,30 @@ body::after {
             mawarInput.checked = true;
         }
 
+        // 2. Warna Bunga: nonaktif & reset jika Satin
         const colorInputs = [...document.querySelectorAll('input[name="color"]')];
+        const selectedFlower = document.querySelector('input[name="flower"]:checked')?.value || '';
+        const allowedColors = FLOWER_COLORS[selectedFlower] || null;
+        const warnaDisembunyikan = TYPE_HIDE_COLORS[selectedType] || [];
         colorInputs.forEach(input => {
+            const sembunyi = !isSatin && warnaDisembunyikan.includes(input.value);
             if (isSatin) {
                 input.checked = false;
                 input.disabled = true;
             } else {
-                input.disabled = false;
+                // jenis bunga tertentu hanya tersedia dalam warna tertentu
+                const boleh = !sembunyi && (!allowedColors || allowedColors.includes(input.value));
+                input.disabled = !boleh;
+                if (!boleh && input.checked) {
+                    input.checked = false;
+                }
             }
+            // sembunyikan chip (input + labelnya) kalau warna tidak ada untuk tipe ini
+            const label = input.nextElementSibling;
+            if (label) label.classList.toggle('d-none', sembunyi);
         });
 
+        // 3. Warna Lilitan Pita: muncul & aktif hanya jika Satin
         const satinWrapper = document.getElementById('satin-color-wrapper');
         const satinInputs = [...document.querySelectorAll('.satin-color-input')];
 
@@ -283,6 +323,19 @@ body::after {
                 input.checked = false;
                 input.disabled = true;
             });
+        }
+    }
+
+    // Kolom pesan kartu ucapan: tampil hanya jika kapsul "Kartu Ucapan" dipilih
+    function sinkronkanKartuUcapan() {
+        const wrapper = document.getElementById('greeting-wrapper');
+        if (!wrapper) return;
+        const kartuDipilih = [...document.querySelectorAll('.extra-check')]
+            .some(c => c.checked && c.value === 'Kartu Ucapan');
+        wrapper.classList.toggle('d-none', !kartuDipilih);
+        if (!kartuDipilih) {
+            const ta = wrapper.querySelector('textarea');
+            if (ta) ta.value = '';
         }
     }
 
@@ -322,6 +375,7 @@ body::after {
 
     document.getElementById('form-custom').addEventListener('change', () => {
         sinkronkanLogikaSatin();
+        sinkronkanKartuUcapan();
         hitung();
     });
 
@@ -343,7 +397,8 @@ body::after {
             input.checked = false;
         });
 
-        form.querySelector('textarea[name="greeting_card"]').value = '';
+        const kartu = form.querySelector('textarea[name="greeting_card"]');
+        if (kartu) kartu.value = '';
         const fileInput = document.getElementById('reference_image');
         fileInput.value = '';
 
@@ -352,10 +407,12 @@ body::after {
         img.classList.add('d-none');
 
         sinkronkanLogikaSatin();
+        sinkronkanKartuUcapan();
         hitung();
     });
 
     sinkronkanLogikaSatin();
+    if (!document.getElementById('greeting-wrapper').querySelector('textarea').value) sinkronkanKartuUcapan();
     hitung();
 </script>
 @endsection

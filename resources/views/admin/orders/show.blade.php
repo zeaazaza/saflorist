@@ -22,7 +22,33 @@
         <h2 class="fl-h">Item pesanan</h2>
         @foreach($order->items as $it)
           <div class="fl-item">
-            <div class="fl-thumb">@if($it->product?->image)<img src="{{ asset('storage/'.$it->product->image) }}" alt="">@else<i class="bi bi-flower1"></i>@endif</div>
+            @php
+                // Foto produk: cari di public/images/katalog (slug nama / slug produk), cadangan kolom products.image.
+                // Hanya dipakai kalau filenya ada, jadi tidak ada gambar rusak.
+                $itImg = null;
+                $itProduct = $it->product;
+                if ($itProduct) {
+                    $itBases = array_unique(array_filter([
+                        \Illuminate\Support\Str::slug($itProduct->name),
+                        \Illuminate\Support\Str::slug(str_replace(["'", '’'], '', $itProduct->name)),
+                        $itProduct->slug,
+                    ]));
+                    foreach ($itBases as $b) {
+                        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                            if (is_file(public_path('images/katalog/' . $b . '.' . $ext))) {
+                                $itImg = asset('images/katalog/' . $b . '.' . $ext);
+                                break 2;
+                            }
+                        }
+                    }
+                    if (! $itImg && ! empty($itProduct->image)) {
+                        $clean = ltrim($itProduct->image, '/');
+                        $rel = \Illuminate\Support\Str::startsWith($clean, ['images/', 'storage/']) ? $clean : 'storage/' . $clean;
+                        if (is_file(public_path($rel))) { $itImg = asset($rel); }
+                    }
+                }
+            @endphp
+            <div class="fl-thumb">@if($itImg)<img src="{{ $itImg }}" alt="{{ $it->product->name ?? '' }}">@else<i class="bi bi-flower1"></i>@endif</div>
             <div class="flex-fill"><div class="fw-semibold">{{ $it->product->name ?? 'Buket custom' }}</div><div class="fl-muted">{{ $it->qty }} × Rp{{ number_format($it->price,0,',','.') }}</div></div>
             <div class="fw-semibold">Rp{{ number_format($it->subtotal,0,',','.') }}</div>
           </div>

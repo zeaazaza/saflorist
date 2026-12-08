@@ -76,8 +76,7 @@
       box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 4px 12px rgba(61,93,75,.18);
     }
     .brand-logo img{
-      width:100%; height:100%; object-fit:cover; display:block;
-      transform:scale(2.6); transform-origin:50% 36%;
+      width:100%; height:100%; object-fit:contain; display:block; padding:2px;
     }
     .brand-text{display:flex; flex-direction:column; line-height:1}
     .brand-name{font-family:'Playfair Display',serif; font-weight:700; font-size:1.4rem; letter-spacing:.06em; color:#2f4a3b; text-transform:uppercase}
@@ -171,30 +170,63 @@
     .judul-section span { color: var(--muted); font-size: .88rem; }
 
     .paket-grid-wrap {
-        max-width: 900px;
+        max-width: 1100px;
         margin: 0 auto;
     }
 
-    .paket-card {
-        display: block; text-decoration: none; color: inherit; height: 100%;
-        background: rgba(255, 255, 255, .62);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, .8);
-        border-radius: 18px; overflow: hidden;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+    /* ===== KARTU PAKET (horizontal: foto kiri, isi paket kanan) ===== */
+    .pk {
+        display: grid; grid-template-columns: 42% 1fr; height: 100%;
+        text-decoration: none; color: inherit; overflow: hidden;
+        background: rgba(255, 255, 255, .66);
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, .85);
+        border-radius: 24px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .12);
         transition: transform .25s, box-shadow .25s;
+        animation: naik .6s ease both;
     }
-    .paket-card:hover { transform: translateY(-6px); box-shadow: 0 16px 30px rgba(0, 0, 0, .18); color: inherit; }
-    .paket-img { aspect-ratio: 4 / 3.8; overflow: hidden; background: rgba(233, 227, 218, .8); }
-    .paket-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-    .paket-card:hover .paket-img img { transform: scale(1.06); }
-    .paket-kosong { height: 100%; display: flex; align-items: center; justify-content: center; font-size: .85rem; color: var(--muted); }
-    .paket-info { padding: .75rem .8rem .9rem; text-align: center; background: rgba(255, 255, 255, .82); }
-    .paket-info h6 { font-family: 'Playfair Display', serif; font-weight: 700; color: #2f2a25; font-size: .98rem; margin: 0 0 .15rem; }
-    .paket-info .meta { font-size: .8rem; color: var(--muted); }
-    .paket-info .harga { display: inline-block; margin-top: .35rem; padding: .15rem .85rem; background: #fde3ea; color: #b0405f; border-radius: 999px; font-weight: 700; font-size: .82rem; }
-    .paket-info .btn { font-size: .78rem; padding: .24rem .95rem; }
+    .pk:hover { transform: translateY(-5px); box-shadow: 0 18px 34px rgba(0, 0, 0, .18); color: inherit; }
+    .pk-img { position: relative; min-height: 250px; background: rgba(233, 227, 218, .8); overflow: hidden; }
+    .pk-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .pk:hover .pk-img img { transform: scale(1.07); }
+    .pk-kosong { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .85rem; color: var(--muted); }
+    .pk-tags { position: absolute; top: .7rem; left: .7rem; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+    .pk-tag {
+        display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .7rem; border-radius: 999px;
+        font-size: .7rem; font-weight: 700; letter-spacing: .03em;
+        background: rgba(255, 255, 255, .92); color: var(--sage-ink); box-shadow: 0 3px 8px rgba(0, 0, 0, .12);
+    }
+    .pk-tag.hemat { background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; }
+
+    .pk-body { display: flex; flex-direction: column; padding: 1.15rem 1.3rem 1.2rem; min-width: 0; }
+    .pk-title { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--plum); font-size: 1.22rem; line-height: 1.25; margin: 0 0 .35rem; }
+    .pk-desc {
+        font-size: .84rem; color: var(--muted); line-height: 1.5; margin: 0 0 .8rem;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .pk-isi { list-style: none; margin: 0 0 1rem; padding: .7rem .85rem; border-radius: 16px; background: var(--sage-light); border: 1px solid rgba(61, 93, 75, .12); }
+    .pk-isi li { display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--sage-ink); padding: .18rem 0; }
+    .pk-isi li i { color: var(--rose-dark); font-size: .95rem; width: 1.1rem; text-align: center; flex: none; }
+    .pk-isi li span { color: var(--muted); }
+    .pk-isi li b { font-weight: 700; margin-left: auto; text-align: right; color: var(--plum); }
+    .pk-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .pk-harga small { display: block; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .pk-harga strong { font-family: 'Playfair Display', serif; font-size: 1.35rem; color: var(--rose-dark); }
+    .pk-btn {
+        display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.15rem; border-radius: 999px;
+        background: linear-gradient(135deg, var(--rose), var(--rose-dark)); color: #fff; font-weight: 700; font-size: .84rem;
+        box-shadow: 0 6px 14px rgba(162, 64, 95, .28); transition: transform .2s, filter .2s;
+    }
+    .pk:hover .pk-btn { filter: brightness(1.07); }
+    .pk:hover .pk-btn i { transform: translateX(3px); }
+    .pk-btn i { transition: transform .2s; }
+
+    @media (max-width: 575.98px) {
+        .pk { grid-template-columns: 1fr; }
+        .pk-img { min-height: 0; height: 230px; }
+    }
 
     .tentang-saf {
         margin-top: 2.5rem; padding: 2rem 1.5rem; border-radius: 22px;
@@ -224,7 +256,7 @@
     <div class="inner">
       <a href="{{ route('shop.catalog') }}" class="brand" aria-label="Saflorist - beranda katalog">
         <span class="brand-logo">
-          <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist">
+          <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist">
         </span>
         <span class="brand-text">
           <span class="brand-name">Saflorist</span>
@@ -258,11 +290,6 @@
         <div class="kecil">Saflorist Kediri</div>
         <h2>Buket Cantik untuk Setiap Momen</h2>
         <p>Dirangkai dengan sepenuh hati. Pilih paket siap pesan, jelajahi katalog buket, atau buat buket sesuai keinginan dan budget-mu.</p>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a href="#paket" class="btn-rose"><i class="bi bi-box2-heart"></i>Lihat Paket</a>
-            <a href="{{ url('/catalog') }}" class="btn-line"><i class="bi bi-grid"></i>Ke Katalog</a>
-            <a href="{{ route('custom.create') }}" class="btn-line"><i class="bi bi-brush"></i>Buat Custom</a>
-        </div>
     </section>
 
     {{-- DAFTAR PAKET --}}
@@ -270,6 +297,13 @@
         <h3>Paket Populer</h3>
         <span>Pilih buket custom yang paling cocok untukmu</span>
     </div>
+
+    @php
+        // paket termurah diberi label "Paling Hemat"
+        $termurah = method_exists($packages, 'getCollection')
+            ? $packages->getCollection()->min('price')
+            : collect($packages)->min('price');
+    @endphp
 
     <div class="paket-grid-wrap">
         <div class="row g-3 justify-content-center">
@@ -291,22 +325,53 @@
                     ];
                     $fileName = $imageMap[$package->name] ?? ('paket-' . $package->id . '.jpeg');
                     $img = 'images/paket/' . $fileName;
+
+                    // isi paket: hanya baris yang datanya ada
+                    $isi = array_filter([
+                        ['bi-flower2',  'Bunga',        $package->flower_type ?? null],
+                        ['bi-gift',     'Kertas',       $package->paper ?? null],
+                        ['bi-palette',  'Warna kertas', $package->paper_color ?? null],
+                        ['bi-rulers',   'Ukuran',       $package->size ?? null],
+                    ], fn ($r) => filled($r[2]));
                 @endphp
-                <div class="col-lg-4 col-md-6 col-12">
-                    <a href="{{ route('packages.show', $package) }}" class="paket-card">
-                        <div class="paket-img">
+                <div class="col-lg-6 col-12">
+                    <a href="{{ route('packages.show', $package) }}" class="pk">
+                        <div class="pk-img">
                             @if (file_exists(public_path($img)))
-                                <img src="{{ asset($img) }}" alt="{{ $package->name }}">
+                                <img src="{{ asset($img) }}" alt="{{ $package->name }}" loading="lazy">
                             @else
-                                <div class="paket-kosong">Foto belum tersedia</div>
+                                <div class="pk-kosong">Foto belum tersedia</div>
                             @endif
+                            <div class="pk-tags">
+                                @if (filled($package->size))
+                                    <span class="pk-tag"><i class="bi bi-rulers"></i>{{ $package->size }}</span>
+                                @endif
+                                @if ($termurah !== null && (int) $package->price === (int) $termurah)
+                                    <span class="pk-tag hemat"><i class="bi bi-stars"></i>Paling Hemat</span>
+                                @endif
+                            </div>
                         </div>
-                        <div class="paket-info">
-                            <h6>{{ $package->name }}</h6>
-                            <span class="meta">{{ $package->flower_type }} · {{ $package->size ?? '-' }}</span><br>
-                            <span class="harga">Rp {{ number_format($package->price, 0, ',', '.') }}</span>
-                            <div>
-                                <span class="btn btn-outline-saf btn-sm mt-2">Lihat Detail</span>
+
+                        <div class="pk-body">
+                            <h6 class="pk-title">{{ $package->name }}</h6>
+                            @if (filled($package->description))
+                                <p class="pk-desc">{{ $package->description }}</p>
+                            @endif
+
+                            @if (count($isi))
+                                <ul class="pk-isi">
+                                    @foreach ($isi as [$ikon, $label, $nilai])
+                                        <li><i class="bi {{ $ikon }}"></i><span>{{ $label }}</span><b>{{ $nilai }}</b></li>
+                                    @endforeach
+                                </ul>
+                            @endif
+
+                            <div class="pk-foot">
+                                <div class="pk-harga">
+                                    <small>Harga paket</small>
+                                    <strong>Rp {{ number_format($package->price, 0, ',', '.') }}</strong>
+                                </div>
+                                <span class="pk-btn">Pesan Paket <i class="bi bi-arrow-right"></i></span>
                             </div>
                         </div>
                     </a>
