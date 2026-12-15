@@ -68,8 +68,8 @@
         .sf-content { padding: 6px clamp(16px, 3vw, 40px) 40px; }
 
         /* menu kiri: putih susu transparan, teks burgundy */
-        .sf-side { flex: 0 0 260px; width: 260px; color: var(--sf-text); padding: 26px 18px;
-                   background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+       .sf-side { flex: 0 0 260px; width: 260px; color: var(--sf-text); padding: 30px 18px 26px;
+           background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
                    border-right: 1px solid #f3d3d2; box-shadow: 8px 0 30px rgba(178,74,92,.08);
                    position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; overflow-y: auto; }
         .sf-brand { font-family: var(--sf-font-heading); font-size: 1.5rem; font-weight: 700; letter-spacing: .08em; margin-bottom: 28px; color: var(--sf-heading); }
@@ -97,14 +97,17 @@
             .sf-top { position: sticky; top: 0; z-index: 1020; box-shadow: 0 4px 14px rgba(178, 74, 92, .12); }
         }
 
-        /* layar lebar: menu kiri bisa dibuka-tutup */
+        /* layar lebar: menu kiri bisa dibuka-tutup, tombol menu sejajar dengan judul halaman */
         @media (min-width: 992px) {
             .sf-side { transition: margin-left .25s ease; }
             .sf-shell.collapsed .sf-side { margin-left: -260px; }
-            .sf-top { display: flex; background: transparent; border-bottom: 0; padding: 8px clamp(16px, 3vw, 40px) 0; }
+            .sf-main { position: relative; }
+            .sf-top { display: flex; position: absolute; top: 33px; left: clamp(16px, 3vw, 40px); z-index: 5;
+                        padding: 0; background: transparent; border-bottom: 0; }
             .sf-top-brand { display: none; }
             .sf-top .btn { padding: 2px 8px; line-height: 1; }
             .sf-top .bi-list { font-size: 1.5rem !important; }
+            .sf-content { padding: 26px clamp(16px, 3vw, 40px) 40px calc(clamp(16px, 3vw, 40px) + 52px); }
         }
 
         /* kartu: putih susu, bulat, tepi baby pink */
@@ -200,66 +203,43 @@
         .s-gold  { background: linear-gradient(135deg, #f9e9b4 0%, #fdf6dc 100%); color: #7a5f1c; }
         .s-pink  { background: linear-gradient(135deg, #f3c4c2 0%, #fbe6e4 100%); color: #8e2a3b; }
         .s-dark  { background: linear-gradient(135deg, #cf6577 0%, #a03a4d 100%); color: #fff; }
-
-        .sf-content .fl-page {
-            background: transparent;
-            min-height: 0;
-            overflow: visible;
-        }
-        .sf-content .fl-page::before,
-        .sf-content .fl-page::after {
-            content: none;
-            display: none;
-        }
     
-    /* ===== PAGINATION KAPSUL (tanpa tulisan "Showing"; nomor tampil di HP juga) ===== */
-    nav.justify-items-center { width: 100%; justify-content: center !important; margin-top: 1.4rem; }
-    nav.justify-items-center > .d-sm-none { display: none !important; }
-    nav.justify-items-center > .flex-sm-fill { display: flex !important; justify-content: center !important; flex: 0 1 auto !important; }
-    nav.justify-items-center .flex-sm-fill > div.small { display: none !important; }
-    nav.justify-items-center .flex-sm-fill > div:last-child {
-        background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-        border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: .4rem .55rem;
-        box-shadow: 0 8px 22px rgba(0,0,0,.10); max-width: 100%;
-    }
-    .pagination { gap: .35rem; flex-wrap: wrap; justify-content: center; margin: 0; }
-    .pagination .page-link {
-        min-width: 38px; height: 38px; padding: 0 .85rem; display: inline-flex; align-items: center; justify-content: center;
-        border: 0; border-radius: 999px !important; margin: 0 !important; background: rgba(255,255,255,.9);
-        color: #8e2a3b; font-weight: 700; font-size: .88rem; box-shadow: 0 2px 8px rgba(178,74,92,.14);
-        transition: background .2s, color .2s, transform .15s, box-shadow .2s;
-    }
-    .pagination .page-link:hover { background: #fff; color: #6b1d2b; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(178,74,92,.22); }
-    .pagination .page-link:focus { box-shadow: 0 0 0 .2rem rgba(178,74,92,.25); }
-    .pagination .page-item.active .page-link { background: linear-gradient(135deg, #de8294, #b24a5c); color: #fff; box-shadow: 0 6px 14px rgba(178,74,92,.38); }
-    .pagination .page-item.disabled .page-link { opacity: .45; background: rgba(255,255,255,.6); box-shadow: none; transform: none; }
+        /* judul halaman seragam di semua halaman admin */
+        .sf-content h1 { font-size: 2rem; line-height: 1.2; margin: 0; }
+        .sf-content .admin-page-head { margin: 0 0 22px; min-height: 0; align-items: center; }
+        .sf-content .admin-page-head h1,
+        .sf-content h1.h3 { color: var(--sf-text); font-weight: 500; }
+    
+        /* judul di baris sendiri, tombol aksi di baris baru di bawahnya */
+        .sf-content .admin-page-head { display: block !important; margin: 0 0 22px; }
+        .sf-content .admin-page-head h1 { margin: 0 0 14px; }
+        .sf-content .admin-page-head .admin-actions { justify-content: flex-end; }
 
-    /* Jaring pengaman: kalau halaman masih memakai pagination bawaan Laravel (markup Tailwind),
-       panah SVG tidak lagi raksasa dan tampil sebagai kapsul pink yang sama */
-    nav[role="navigation"]:not(.justify-items-center) svg { width: 1rem !important; height: 1rem !important; }
-    nav[role="navigation"]:not(.justify-items-center) > div:first-child { display: none !important; }
-    nav[role="navigation"]:not(.justify-items-center) > div:last-child {
-        display: flex !important; flex-direction: column; align-items: center; gap: .6rem; width: 100%;
-    }
-    nav[role="navigation"]:not(.justify-items-center) p { margin: 0; font-size: .82rem; color: var(--sf-muted); }
-    nav[role="navigation"]:not(.justify-items-center) > div:last-child > div:last-child > span {
-        display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .35rem;
-        background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-        border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: .4rem .55rem;
-        box-shadow: 0 8px 22px rgba(0,0,0,.10); max-width: 100%;
-    }
-    nav[role="navigation"]:not(.justify-items-center) a,
-    nav[role="navigation"]:not(.justify-items-center) span[aria-disabled="true"] > span,
-    nav[role="navigation"]:not(.justify-items-center) span[aria-current="page"] > span {
-        min-width: 38px; height: 38px; padding: 0 .85rem; display: inline-flex; align-items: center; justify-content: center;
-        border: 0; border-radius: 999px; background: rgba(255,255,255,.9); color: #8e2a3b; font-weight: 700; font-size: .88rem;
-        text-decoration: none; box-shadow: 0 2px 8px rgba(178,74,92,.14); transition: transform .15s, box-shadow .2s;
-    }
-    nav[role="navigation"]:not(.justify-items-center) a:hover { transform: translateY(-2px); color: #6b1d2b; box-shadow: 0 6px 14px rgba(178,74,92,.22); }
-    nav[role="navigation"]:not(.justify-items-center) span[aria-current="page"] > span { background: linear-gradient(135deg, #de8294, #b24a5c); color: #fff; box-shadow: 0 6px 14px rgba(178,74,92,.38); }
-    nav[role="navigation"]:not(.justify-items-center) span[aria-disabled="true"] > span { opacity: .45; background: rgba(255,255,255,.6); box-shadow: none; }
-    nav[role="navigation"]:not(.justify-items-center) span.relative { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
-</style>
+        /* isi tabel rapi: semua kolom rata tengah dan sejajar */
+        .sf-content .table th,
+        .sf-content .table td { text-align: center !important; vertical-align: middle !important; }
+        .sf-content .table td .d-flex,
+        .sf-content .table td form { justify-content: center !important; }
+        .sf-content .table td .btn { margin: 2px; }
+        
+        /* tombol Reset sama seperti tombol Cari / Filter */
+        .sf-content .admin-toolbar .btn-link {
+            color: #fff !important;
+            background: linear-gradient(135deg, #de8294 0%, #b24a5c 100%) !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            box-shadow: 0 6px 16px rgba(178, 74, 92, .32) !important;
+            font-weight: 700;
+            padding: .375rem 1.1rem;
+        }
+        .sf-content .admin-toolbar .btn-link:hover,
+        .sf-content .admin-toolbar .btn-link:focus-visible {
+            color: #fff !important;
+            background: linear-gradient(135deg, #d2697d 0%, #8e2a3b 100%) !important;
+            box-shadow: 0 8px 20px rgba(142, 42, 59, .35) !important;
+            transform: translateY(-2px);
+        }
+    </style>
     @stack('styles')
 </head>
 <body>
@@ -283,6 +263,8 @@
         <div class="sf-label">Menu</div>
         <nav class="sf-nav">
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i> Beranda</a>
+            <a href="{{ route('admin.materials.index') }}" class="{{ request()->routeIs('admin.materials.*') ? 'active' : '' }}"><i class="bi bi-flower1"></i> Bahan</a>
+            <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>
             @if (Route::has('admin.orders.index'))
                 <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="bi bi-bag-heart"></i> Pesanan</a>
             @endif
