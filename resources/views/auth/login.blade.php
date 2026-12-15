@@ -383,7 +383,7 @@
         <div id="petals-container"></div>
 
         <div class="splash-content">
-            <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist Logo" class="splash-logo">
+            <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist Logo" class="splash-logo">
             <div class="splash-loader"><span></span></div>
         </div>
     </div>
@@ -418,12 +418,12 @@
                 <div class="login-form-container">
 
                     <div class="brand-logo">
-                        <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist Logo">
+                        <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist Logo">
                     </div>
 
                     <div class="welcome-text">
-                        <h3>Welcome Back!</h3>
-                        <p>Silakan login untuk melanjutkan pesanan Anda.</p>
+                        <h3>Selamat Datang!</h3>
+                        <p>Silakan masuk untuk melanjutkan pesanan Anda.</p>
                     </div>
 
                     <form method="POST" action="{{ route('login') }}">
@@ -463,16 +463,37 @@
                             @endif
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 mb-3">
-                            Login <i class="fa-solid fa-arrow-right ms-2"></i>
+                       <button type="submit" class="btn btn-primary w-100 mb-4">
+                            Masuk <i class="fa-solid fa-arrow-right ms-2"></i>
                         </button>
+                                 {{-- ===== TOMBOL TAMU: tempel di login.blade.php, tepat di bawah tombol "Masuk" (sebelum "Belum punya akun?") ===== --}}
+<style>
+    .gst-wrap { margin: 1rem 0 1.1rem; }
+    .gst-or { display: flex; align-items: center; gap: .7rem; color: #9a8f93; font-size: .72rem; letter-spacing: .18em; font-weight: 700; margin-bottom: .8rem; }
+    .gst-or::before, .gst-or::after { content: ""; flex: 1; height: 1px; background: rgba(0,0,0,.1); }
+    .gst-btn {
+        display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%;
+        padding: .7rem 1rem; border-radius: 12px; font-weight: 700; font-size: .92rem; text-decoration: none;
+        color: #3d5d4b; background: linear-gradient(120deg, #e4efe8, #cfe0d5);
+        border: 1px solid rgba(61,93,75,.22); box-shadow: 0 4px 12px rgba(61,93,75,.12);
+        transition: transform .2s, box-shadow .2s, background .2s, color .2s;
+    }
+    .gst-btn:hover { color: #a2405f; background: #fff; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(162,64,95,.18); }
+    .gst-btn i { font-size: 1.05rem; }
+    .gst-note { margin: .55rem 0 0; text-align: center; font-size: .76rem; color: #8a8078; }
+    .gst-alert { margin-bottom: .8rem; padding: .6rem .9rem; border-radius: 12px; font-size: .84rem; color: #7a5a1f; background: #fff3d6; border: 1px solid rgba(190,140,40,.3); }
+</style>
 
-                        <div class="divider">ATAU</div>
-
-                        <a href="#" class="btn btn-outline-google w-100 mb-4 d-flex justify-content-center align-items-center">
-                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20" class="me-2">
-                            Lanjutkan dengan Google
-                        </a>
+<div class="gst-wrap">
+    @if (session('url.intended'))
+        <div class="gst-alert"><i class="bi bi-info-circle me-1"></i>Masuk dulu untuk melanjutkan pemesananmu.</div>
+    @endif
+    <div class="gst-or">ATAU</div>
+    <a href="{{ route('shop.catalog') }}" class="gst-btn">
+        <i class="bi bi-eye"></i> Lihat Katalog sebagai Tamu
+    </a>
+    <p class="gst-note">Tamu bisa melihat produk. Untuk memesan, kamu perlu masuk dulu.</p>
+</div>
 
                         <div class="text-center">
                             <span class="small text-muted">Belum punya akun? </span>

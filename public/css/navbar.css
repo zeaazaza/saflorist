@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap');
+
+.sf-nav{
+  --sf-sage:#e3ede6; --sf-sage-line:#c9dccf;
+  --sf-green:#3f5f4e; --sf-green-d:#2b3a31;
+  --sf-rose:#e27c89; --sf-rose-d:#a93f58; --sf-rose-soft:#fbe3e7;
+  position:sticky; top:0; z-index:50;
+  background:rgba(227,237,230,.86);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--sf-sage-line);
+  box-shadow:0 6px 22px rgba(63,95,78,.08);
+  font-family:'Jost',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+/* lebar isi navbar; samakan dengan lebar konten halaman, contoh: .sf-nav{--sf-nav-w:1000px} */
+.sf-nav__in{
+  max-width:var(--sf-nav-w,960px); margin:0 auto; padding:.55rem 1rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+}
+
+/* logo: bunga mawar dipotong dari logo-saflorist.png + tulisan */
+.sf-brand{display:flex; align-items:center; gap:.7rem; text-decoration:none}
+.sf-brand__mark{
+  position:relative; flex:none; width:46px; height:46px; border-radius:14px;
+  background:#fff; overflow:hidden; box-shadow:0 2px 8px rgba(63,95,78,.16);
+}
+.sf-brand__mark img{position:absolute; width:360%; max-width:none; left:-130%; top:-100%}
+.sf-brand__text{display:flex; flex-direction:column; line-height:1}
+.sf-brand__text b{font-weight:500; font-size:1.12rem; letter-spacing:.24em; color:var(--sf-green-d)}
+.sf-brand__text small{
+  margin-top:.34rem; font-size:.56rem; letter-spacing:.34em; text-transform:uppercase;
+  color:var(--sf-green); opacity:.78;
+}
+
+/* menu */
+.sf-menu{display:flex; align-items:center; gap:.2rem}
+.sf-link{
+  padding:.5rem .85rem; border-radius:999px; font-size:.88rem; font-weight:500;
+  color:var(--sf-green); text-decoration:none; transition:background .2s,color .2s,box-shadow .2s;
+}
+.sf-link:hover{background:rgba(255,255,255,.78); color:var(--sf-green-d)}
+.sf-link.is-active{
+  background:var(--sf-rose-soft); color:var(--sf-rose-d);
+  box-shadow:inset 0 0 0 1px rgba(226,124,137,.38);
+}
+.sf-logout{margin:0 0 0 .4rem}
+.sf-out{
+  font:inherit; font-size:.86rem; font-weight:500; cursor:pointer;
+  padding:.45rem 1.05rem; border-radius:999px; text-decoration:none; display:inline-block;
+  color:var(--sf-green); background:transparent; border:1px solid #b9d0c0;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.sf-out:hover{background:var(--sf-rose-soft); color:var(--sf-rose-d); border-color:rgba(226,124,137,.5)}
+.sf-out--link{margin-left:.4rem}
+
+.sf-nav a:focus-visible,.sf-nav button:focus-visible{outline:2px solid var(--sf-rose); outline-offset:2px}
+
+/* tombol hamburger (tanpa icon font) */
+.sf-burger{
+  display:none; width:42px; height:42px; border:1px solid #b9d0c0; border-radius:12px;
+  background:rgba(255,255,255,.7); cursor:pointer; padding:0;
+  flex-direction:column; align-items:center; justify-content:center; gap:4px;
+}
+.sf-burger span{display:block; width:18px; height:2px; border-radius:2px; background:var(--sf-green); transition:transform .2s,opacity .2s}
+.sf-nav.is-open .sf-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.sf-nav.is-open .sf-burger span:nth-child(2){opacity:0}
+.sf-nav.is-open .sf-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+@media (max-width:860px){
+  .sf-burger{display:flex}
+  .sf-menu{
+    display:none; position:absolute; top:100%; left:0; right:0;
+    flex-direction:column; align-items:stretch; gap:.2rem; padding:.7rem 1rem 1rem;
+    background:rgba(240,246,241,.98); border-bottom:1px solid var(--sf-sage-line);
+    box-shadow:0 14px 24px rgba(63,95,78,.12);
+  }
+  .sf-nav.is-open .sf-menu{display:flex}
+  .sf-link{padding:.7rem 1rem; border-radius:12px}
+  .sf-logout{margin:.4rem 0 0}
+  .sf-out{width:100%; text-align:center; padding:.65rem 1rem}
+  .sf-out--link{margin:.4rem 0 0}
+}
+@media (prefers-reduced-motion:reduce){.sf-nav *{transition:none!important}}

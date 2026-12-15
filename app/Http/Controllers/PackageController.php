@@ -3,18 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Package;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PackageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $packages = Package::where('is_active', true)->get();
-        return view('packages.index', compact('packages'));
+        $q    = trim((string) $request->query('q'));
+        $type = $request->query('jenis');
+        $sort = $request->query('urut');
+
+        $packages = Package::where('is_active', true)
+            ->when($q !== '', fn ($query) => $query->where(
+                fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('description', 'like', "%{$q}%")
+            ))
+            ->when($type, fn ($query) => $query->where('flower_type', $type))
+            ->when($sort === 'termurah', fn ($query) => $query->orderBy('price'))
+            ->when($sort === 'termahal', fn ($query) => $query->orderByDesc('price'))
+            ->when(! in_array($sort, ['termurah', 'termahal'], true), fn ($query) => $query->latest())
+            ->get();
+
+        $types = Package::where('is_active', true)->distinct()->orderBy('flower_type')->pluck('flower_type');
+
+        return view('packages.index', compact('packages', 'types', 'q', 'type', 'sort'));
     }
 
     public function show(Package $package)
@@ -24,27 +40,32 @@ class PackageController extends Controller
 
     public function buy(Request $request, Package $package)
     {
-        $qty = max(1, (int) $request->input('qty', 1));
-        $total = $package->price * $qty;
+        $qty   = max(1, min(99, (int) $request->input('qty', 1)));
+        $price = (int) ($package->price ?? 0);
+        $total = $price * $qty;
 
-        $order = DB::transaction(function () use ($package, $qty, $total) {
+        $sizeLower  = strtolower(trim((string) ($package->size ?? '')));
+        $dpRequired = in_array($sizeLower, ['medium', 'large', 'sedang', 'besar'], true);
+
+        $order = DB::transaction(function () use ($package, $qty, $price, $total, $dpRequired) {
             $order = Order::create([
-                'code'            => 'SF-' . strtoupper(Str::random(8)),
+                'code'            => OrderService::makeCode(),
                 'user_id'         => Auth::id(),
                 'order_type'      => 'package',
-                'price_confirmed' => true,
+                'status'          => 'menunggu_konfirmasi',
+                'price_confirmed' => $price > 0,
+                'dp_required'     => $dpRequired,
+                'subtotal'        => $total,
                 'total'           => $total,
             ]);
 
-            DB::table('order_items')->insert([
+            OrderItem::create([
                 'order_id'   => $order->id,
                 'package_id' => $package->id,
                 'name'       => $package->name,
-                'price'      => $package->price,
+                'price'      => $price,
                 'qty'        => $qty,
                 'subtotal'   => $total,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
 
             return $order;

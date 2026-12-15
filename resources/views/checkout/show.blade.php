@@ -82,7 +82,7 @@
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
                     <a
-                        href="{{ $packageId ? route('packages.show', $packageId) : route('packages.index') }}"
+                        href="{{ route('shop.catalog') }}"
                         class="btn py-2 px-4 fw-semibold"
                         style="background-color: #ffffff; color: #2f5d46; border: 1.5px solid #2f5d46;"
                     >

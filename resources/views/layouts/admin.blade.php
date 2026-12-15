@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
         /* Palet Toko Bunga: Burgundy #3E0E14, Dusty Rose #8E2A3B, Baby Pink #EBBDB7, Olive #5B6B30, Ivory #F5E2A9.
@@ -93,6 +93,8 @@
             .sf-side.open { transform: none; }
             .sf-side.open + .sf-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1030; }
             .sf-top { display: flex; }
+            /* bar atas tetap menempel di layar saat halaman di-scroll */
+            .sf-top { position: sticky; top: 0; z-index: 1020; box-shadow: 0 4px 14px rgba(178, 74, 92, .12); }
         }
 
         /* layar lebar: menu kiri bisa dibuka-tutup, tombol menu sejajar dengan judul halaman */
@@ -152,7 +154,6 @@
             transition: all .25s ease;
         }
 
-        /* Hover */
         .sf-content .btn:not(.btn-link):hover,
         .sf-content .btn:not(.btn-link):focus-visible {
             color: #fff !important;
@@ -162,7 +163,6 @@
             transform: translateY(-2px);
         }
 
-        /* Saat diklik */
         .sf-content .btn:not(.btn-link):active {
             color: #fff !important;
             background: linear-gradient(135deg, #d2697d 0%, #8e2a3b 100%) !important;
@@ -177,13 +177,11 @@
             75%      { transform: rotate(2deg) scale(.96); }
         }
 
-        /* Judul kolom tabel rata tengah */
         .sf-content .table thead th {
             text-align: center !important;
             vertical-align: middle !important;
         }
 
-        /* Hormati pengaturan pengguna yang mengurangi animasi */
         @media (prefers-reduced-motion: reduce) {
             .sf-content .btn:not(.btn-link) {
                 transition: none;
@@ -191,7 +189,6 @@
             }
         }
 
-        /* komponen beranda */
         .bd-card { background: linear-gradient(135deg, #fff 0%, #fde8e8 100%); border: 2px solid #fff; box-shadow: 0 12px 32px rgba(178,74,92,.13); }
         .row > div:nth-child(1) > .bd-card { background: linear-gradient(135deg, #fff 0%, #eef1d9 100%); box-shadow: 0 12px 32px rgba(91,107,48,.14); }
         .row > div:nth-child(2) > .bd-card { background: linear-gradient(135deg, #fff 0%, #fdf1cc 100%); box-shadow: 0 12px 32px rgba(190,150,50,.14); }
@@ -202,7 +199,6 @@
         .bd-tile { background: #fff; border-color: var(--sf-border); }
         .bd-tile:hover { background: var(--sf-pink-soft); }
 
-        /* kartu statistik: pastel bunga */
         .s-green { background: linear-gradient(135deg, #e3e9c4 0%, #f3f6e3 100%); color: #4a5a25; }
         .s-gold  { background: linear-gradient(135deg, #f9e9b4 0%, #fdf6dc 100%); color: #7a5f1c; }
         .s-pink  { background: linear-gradient(135deg, #f3c4c2 0%, #fbe6e4 100%); color: #8e2a3b; }
@@ -271,6 +267,23 @@
             <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>
             @if (Route::has('admin.orders.index'))
                 <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="bi bi-bag-heart"></i> Pesanan</a>
+            @endif
+            @if (Route::has('admin.categories.index'))
+                <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i> Kategori</a>
+            @endif
+            @if (Route::has('admin.products.index'))
+                <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><i class="bi bi-shop"></i> Produk</a>
+            @endif
+            @if (Route::has('admin.custom-options.index'))
+                <a href="{{ route('admin.custom-options.index') }}" class="{{ request()->routeIs('admin.custom-options.*') ? 'active' : '' }}"><i class="bi bi-sliders"></i> Opsi Custom</a>
+            @endif
+            <a href="{{ route('admin.materials.index') }}" class="{{ request()->routeIs('admin.materials.*') ? 'active' : '' }}"><i class="bi bi-flower1"></i> Bahan</a>
+            <a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.*') ? 'active' : '' }}"><i class="bi bi-arrow-left-right"></i> Mutasi Stok</a>
+            @if (Route::has('admin.customers.index'))
+                <a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="bi bi-people"></i> Pelanggan</a>
+            @endif
+            @if (Route::has('admin.reports.index'))
+                <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}"><i class="bi bi-file-earmark-bar-graph"></i> Laporan</a>
             @endif
         </nav>
 

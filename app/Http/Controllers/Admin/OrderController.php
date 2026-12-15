@@ -43,13 +43,31 @@ class OrderController extends Controller
     }
 
     // Ongkir + harga final (pesanan custom).
+    // Begitu harga final (subtotal) > 0 tersimpan, pesanan ditandai price_confirmed = true.
+    // Sisi pelanggan (orders/show & profile/show) membaca flag ini; tanpa ini halaman riwayat
+    // pesanan tetap menampilkan "Menunggu penetapan admin" walau harga sudah diisi.
     public function price(Request $r, Order $order)
     {
         $d = $r->validate(['shipping_fee' => 'required|integer|min:0', 'subtotal' => 'nullable|integer|min:0']);
-        $order->shipping_fee = $d['shipping_fee'];
-        if ($order->order_type === 'custom' && isset($d['subtotal'])) $order->subtotal = $d['subtotal'];
-        $order->save();
-        $this->svc->recalcTotal($order);
+
+        DB::transaction(function () use ($d, $order) {
+            $baruDikonfirmasi = ! $order->price_confirmed;
+
+            $order->shipping_fee = $d['shipping_fee'];
+            if ($order->order_type === 'custom' && isset($d['subtotal'])) $order->subtotal = $d['subtotal'];
+            if ((int) $order->subtotal > 0) $order->price_confirmed = true;
+            $order->save();
+            $this->svc->recalcTotal($order);
+
+            if ($baruDikonfirmasi && $order->price_confirmed) {
+                $order->logs()->create([
+                    'status'     => $order->status,
+                    'note'       => 'Harga final ditetapkan Rp' . number_format($order->total, 0, ',', '.'),
+                    'created_by' => Auth::id(),
+                ]);
+            }
+        });
+
         return back()->with('ok', 'Harga & ongkir disimpan.');
     }
 
@@ -122,12 +140,19 @@ class OrderController extends Controller
                 'name' => $d['name'], 'email' => "wa{$phone}@manual.local",
                 'password' => Hash::make(Str::random(16)), 'role' => 'pelanggan',
             ]);
-            $products = Product::findMany(collect($d['items'])->pluck('product_id'))->keyBy('id');
+            $products = Product::with('category')->findMany(collect($d['items'])->pluck('product_id'))->keyBy('id');
             $sub = 0; $rows = [];
             foreach ($d['items'] as $i) {
                 $p = $products[$i['product_id']];
                 $sub += $p->price_start * $i['qty'];
-                $rows[] = ['product_id' => $p->id, 'qty' => $i['qty'], 'price' => $p->price_start, 'subtotal' => $p->price_start * $i['qty']];
+                $rows[] = [
+                    'product_id'    => $p->id,
+                    'name'          => $p->name,
+                    'category_name' => $p->category->name ?? 'Katalog',
+                    'qty'           => $i['qty'],
+                    'price'         => $p->price_start,
+                    'subtotal'      => $p->price_start * $i['qty'],
+                ];
             }
             $fee = $d['fulfillment'] === 'antar' ? ($d['shipping_fee'] ?? 0) : 0;
             $o = Order::create([

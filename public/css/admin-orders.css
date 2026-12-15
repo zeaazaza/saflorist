@@ -1,0 +1,31 @@
+/* Override khusus halaman admin pesanan.
+   Dimuat SETELAH orders.css. Hanya berlaku untuk elemen berkelas .fl-admin,
+   jadi halaman pelanggan (tracking, riwayat) tetap memakai latar krem + bunga. */
+
+/* Hapus "frame" krem/putih: biarkan latar & kelopak jatuh dari layout admin terlihat */
+.fl-page.fl-admin,
+.sf-content .fl-page {
+    background: transparent;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* Hapus dekorasi bunga bawaan orders.css (di admin sudah ada dekorasi dari layout) */
+.fl-page.fl-admin::before,
+.fl-page.fl-admin::after,
+.sf-content .fl-page::before,
+.sf-content .fl-page::after {
+    content: none;
+    display: none;
+}
+
+/* Hero admin: sedikit transparan supaya menyatu dengan latar */
+.fl-admin .fl-hero {
+    background: linear-gradient(120deg, rgba(252, 232, 235, 0.92), rgba(255, 255, 255, 0.92));
+    box-shadow: 0 10px 28px rgba(178, 74, 92, 0.12);
+}
+
+/* Jarak bawah supaya kartu terakhir tidak menempel di tepi */
+.fl-admin {
+    padding-bottom: 2rem;
+}

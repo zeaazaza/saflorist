@@ -2,12 +2,10 @@
 @section('title', 'Beranda')
 
 @section('content')
-{{-- Transisi tirai bunga setelah login (hanya jalan sekali setelah login) --}}
 <link rel="stylesheet" href="{{ asset('css/flower-curtain.css') }}">
 <script src="{{ asset('js/flower-curtain.js') }}"></script>
 
 <style>
-    /* kartu sambutan */
     .hero { position: relative; overflow: hidden; border-radius: 32px; padding: 34px 38px; border: 2px solid #fff;
             background: linear-gradient(120deg, #fff 0%, #fde8e8 55%, #fcf3d4 100%); box-shadow: 0 14px 36px rgba(178,74,92,.14); }
     .hero::before { content: ""; position: absolute; right: -60px; top: -70px; width: 280px; height: 280px; border-radius: 50%;
@@ -23,22 +21,19 @@
     .pill-ok { background: var(--sf-green-soft); color: #46541f; }
     .pill-warn { background: var(--sf-gold-soft); color: var(--sf-gold-dark); }
 
-    /* kartu statistik */
     .stat { border-radius: 26px; padding: 22px 24px; position: relative; overflow: hidden; height: 100%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 12px 28px rgba(178,74,92,.12); }
     .stat > i.ico { position: absolute; right: 20px; top: 18px; font-size: 1.5rem; opacity: .5; }
     .stat .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
-    .stat .num { font-family: var(--sf-font-heading); font-size: 2.7rem; font-weight: 700; line-height: 1.1; }
+    .stat .num { font-family: var(--sf-font-heading); font-size: 2.3rem; font-weight: 700; line-height: 1.15; }
     .stat small { opacity: .9; }
     .stat .trk { height: 8px; border-radius: 99px; background: rgba(255,255,255,.8); overflow: hidden; margin: 8px 0 6px; }
     .stat .trk span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #8d9b5c, #c3cf8f); }
     .stat .tri { display: flex; gap: 20px; }
     .stat .tri .num { font-size: 1.8rem; }
 
-    /* tiga kartu sejajar: tinggi isi dibatasi biar sama */
     .tri-card .card-body, .tri-card .scroll { height: 300px; }
     .tri-card .scroll { overflow-y: auto; }
 
-    /* daftar */
     .rs, .mv { padding: 14px 22px; border-bottom: 1px solid var(--sf-border); }
     .rs:last-child, .mv:last-child { border-bottom: 0; }
     .bar { height: 8px; border-radius: 99px; background: var(--sf-pink-soft); overflow: hidden; }
@@ -61,14 +56,12 @@
     $icon = ['masuk' => 'bi-arrow-down-circle', 'keluar' => 'bi-arrow-up-circle', 'dibuang' => 'bi-trash3'];
 @endphp
 
-{{-- Judul halaman --}}
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 px-1">
     <div>
         <h1 class="h3 mb-1">Beranda</h1>
     </div>
 </div>
 
-{{-- Sambutan --}}
 <div class="hero mb-4">
     <i class="bi bi-flower1 fl" style="right: 70px; top: 24px; font-size: 5.5rem; transform: rotate(14deg)"></i>
     <i class="bi bi-flower3 fl" style="right: 210px; bottom: 18px; font-size: 3rem; color: var(--sf-green); transform: rotate(-12deg)"></i>
@@ -76,9 +69,12 @@
     <div class="hero-inner">
         <div class="hero-eyebrow">Selamat {{ $salam }} &middot; {{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
         <h1>Selamat Datang, <span>{{ auth()->user()->name ?? 'Admin' }}</span></h1>
-        <div>
+        <div class="d-flex flex-wrap gap-2">
+            @if ($newOrdersCount > 0)
+                <span class="pill pill-warn"><i class="bi bi-bag-heart"></i> {{ $newOrdersCount }} pesanan baru menunggu konfirmasi</span>
+            @endif
             @if ($perluRestok > 0)
-                <span class="pill pill-warn"><i class="bi bi-exclamation-circle"></i> Ada {{ $perluRestok }} bahan yang perlu direstok</span>
+                <span class="pill pill-warn"><i class="bi bi-exclamation-circle"></i> Ada {{ $perluRestok }} bahan perlu direstok</span>
             @else
                 <span class="pill pill-ok"><i class="bi bi-check2-circle"></i> Semua stok bahan aman hari ini</span>
             @endif
@@ -86,7 +82,39 @@
     </div>
 </div>
 
-{{-- Statistik --}}
+{{-- Statistik Penjualan & Pesanan --}}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="stat s-green"><i class="bi bi-cash-stack ico"></i>
+            <div class="lbl">Pendapatan Hari Ini</div>
+            <div class="num" style="font-size: 1.75rem;">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</div>
+            <small>Pembayaran masuk hari ini</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-gold"><i class="bi bi-graph-up-arrow ico"></i>
+            <div class="lbl">Pendapatan Bulan Ini</div>
+            <div class="num" style="font-size: 1.75rem;">Rp {{ number_format($monthRevenue, 0, ',', '.') }}</div>
+            <small>{{ now()->locale('id')->translatedFormat('F Y') }}</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-pink"><i class="bi bi-bell ico"></i>
+            <div class="lbl">Pesanan Baru</div>
+            <div class="num">{{ $newOrdersCount }}</div>
+            <small>Menunggu konfirmasi admin</small>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat s-dark"><i class="bi bi-calendar-check ico"></i>
+            <div class="lbl">Jadwal Hari Ini</div>
+            <div class="num">{{ $todaySchedules->count() }}</div>
+            <small>Pesanan ambil / antar hari ini</small>
+        </div>
+    </div>
+</div>
+
+{{-- Statistik Stok --}}
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
         <div class="stat s-green"><i class="bi bi-flower1 ico"></i>
@@ -122,7 +150,65 @@
     </div>
 </div>
 
-{{-- Tiga kartu sejajar: grafik, perlu restok, mutasi terbaru --}}
+{{-- Baris Analisis Penjualan, Status Pesanan & Jadwal Hari Ini --}}
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Produk & Paket Terlaris</div>
+            <div class="scroll">
+                @php $maxQty = max(1, (int) $topProducts->max('total_qty')); @endphp
+                @forelse ($topProducts as $item)
+                    @php $pct = min(100, (int) round($item->total_qty / $maxQty * 100)); @endphp
+                    <div class="rs">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ $item->name }}</strong>
+                            <span class="badge text-bg-success">{{ $item->total_qty }} terjual</span>
+                        </div>
+                        <div class="bar mb-1"><span style="width: {{ $pct }}%"></span></div>
+                        <small class="text-muted">Omzet Rp {{ number_format($item->total_sales, 0, ',', '.') }}</small>
+                    </div>
+                @empty
+                    <div class="empty"><i class="bi bi-bag-heart"></i>Belum ada data penjualan.</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Pesanan per Status</div>
+            <div class="scroll">
+                @foreach ($statusSummary as $st)
+                    <div class="rs d-flex justify-content-between align-items-center">
+                        <span>{{ $st['label'] }}</span>
+                        <span class="badge text-bg-secondary">{{ $st['count'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 tri-card">
+            <div class="card-header">Jadwal Ambil / Antar Hari Ini</div>
+            <div class="scroll">
+                @forelse ($todaySchedules as $ord)
+                    <div class="mv">
+                        <span class="ic ic-masuk"><i class="bi bi-clock"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ $ord->code }} &middot; {{ $ord->user->name ?? 'Pelanggan' }}</div>
+                            <small class="text-muted">{{ ucfirst($ord->fulfillment) }} &middot; {{ $ord->schedule_at?->format('H:i') }} WIB</small>
+                        </div>
+                    </div>
+                @empty
+                    <div class="empty"><i class="bi bi-calendar2-check"></i>Tidak ada jadwal hari ini.</div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Tiga kartu stok sejajar --}}
 <div class="row g-3">
     <div class="col-lg-4">
         <div class="card h-100 tri-card">
@@ -134,8 +220,7 @@
     </div>
 
     <div class="col-lg-4">
-        <div class=
-        "card h-100 tri-card">
+        <div class="card h-100 tri-card">
             <div class="card-header">Perlu restok</div>
             <div class="scroll">
                 @forelse ($needRestock as $m)

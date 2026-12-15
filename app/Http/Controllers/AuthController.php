@@ -18,7 +18,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses login
+     * Memproses log
      */
     public function login(Request $request)
     {
@@ -32,12 +32,12 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            // Cek role, jika admin arahkan ke dashboard admin, jika user ke home
+            // Admin ke dashboard admin, pelanggan ke katalog
             if (Auth::user()->role === 'admin') {
                 return redirect()->intended(route('admin.dashboard'));
             }
-            
-            return redirect()->intended(route('home'));
+
+            return redirect()->intended(route('shop.catalog'));
         }
 
         // 3. Jika gagal, kembalikan dengan error

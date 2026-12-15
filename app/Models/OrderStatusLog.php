@@ -6,12 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderStatusLog extends Model
 {
-    const UPDATED_AT = null; // tabel hanya punya created_at
+    public const UPDATED_AT = null;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'order_id',
+        'status',
+        'note',
+        'created_by',
+    ];
 
     public function order()
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

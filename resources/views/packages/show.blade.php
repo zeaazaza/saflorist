@@ -2,7 +2,7 @@
 @section('title', $package->name . ' - Saflorist')
 @section('heading', 'Detail Paket')
 @section('content')
-@php 
+@php
     $imageMap = [
         'Buket Mawar Merah Edisi Ulang Tahun' => 'paket-4.jpeg',
         'Buket Boneka Biru'                  => 'paket-5.jpeg',
@@ -26,7 +26,7 @@
 body::before {
     content: "";
     position: fixed; inset: 0; z-index: -2;
-    background: url('{{ asset('images/bg-saflorist.jpg') }}') center / cover no-repeat;
+    background: url('{{ asset('images/bgPelanggan.jpg') }}') center / cover no-repeat;
     filter: blur(2px) saturate(1.05);
     transform: scale(1.05);
 }
@@ -101,10 +101,17 @@ body::after {
                         <div class="d-flex gap-2">
                             <a href="{{ route('packages.index') }}" class="btn btn-outline-rose btn-sm px-3 py-2">Kembali</a>
 
-                            <form action="{{ route('packages.buy', $package) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="btn btn-rose btn-sm px-4 py-2 btn-beli">Beli</button>
-                            </form>
+                            @auth
+                                <form action="{{ route('packages.buy', $package) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-rose btn-sm px-4 py-2 btn-beli">Beli</button>
+                                </form>
+                            @else
+                                {{-- tamu: login dulu, setelah itu kembali ke halaman paket ini --}}
+                                <a href="{{ url('/paket/' . $package->id . '/beli') }}" class="btn btn-rose btn-sm px-4 py-2 btn-beli">
+                                    <i class="bi bi-lock-fill me-1"></i>Masuk untuk Membeli
+                                </a>
+                            @endauth
                         </div>
                     </div>
                 </div>

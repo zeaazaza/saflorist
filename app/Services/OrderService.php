@@ -2,7 +2,13 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Midtrans\Config;
+use Midtrans\Transaction;
+use Throwable;
 
 class OrderService
 {
@@ -32,14 +38,43 @@ class OrderService
 
     public const STAGES = ['Dipesan', 'Dikonfirmasi', 'Diproses', 'Siap', 'Selesai'];
     private const STAGE_OF = [
-        'menunggu_konfirmasi' => 0, 'dikonfirmasi' => 1, 'menunggu_pembayaran' => 1,
-        'dp_diterima' => 1, 'lunas' => 1, 'diproses' => 2, 'siap' => 3, 'selesai' => 4,
+        'menunggu_konfirmasi' => 0,
+        'dikonfirmasi'        => 1,
+        'menunggu_pembayaran' => 1,
+        'dp_diterima'         => 1,
+        'lunas'               => 1,
+        'diproses'            => 2,
+        'siap'                => 3,
+        'selesai'             => 4,
     ];
 
-    public static function meta(string $s): array { return self::STATUS[$s] ?? [$s, 'bi-dot', 'info']; }
-    public static function stage(string $s): int { return self::STAGE_OF[$s] ?? 0; }
+    // Normalisasi format status lama (Title Case / Inggris) ke kunci standar
+    public static function normalizeStatus(?string $s): string
+    {
+        $key = strtolower(str_replace(' ', '_', trim((string) $s)));
+        return match ($key) {
+            'pending', 'waiting_confirmation' => 'menunggu_konfirmasi',
+            'confirmed'                       => 'dikonfirmasi',
+            'processing'                      => 'diproses',
+            'ready'                           => 'siap',
+            'completed'                       => 'selesai',
+            'cancelled'                       => 'dibatalkan',
+            default                           => $key ?: 'menunggu_konfirmasi',
+        };
+    }
 
-    // shortcut: hitung urut per hari, aman karena dipanggil di dalam transaksi; ganti ke tabel sequence jika traffic tinggi.
+    public static function meta(?string $s): array
+    {
+        $key = self::normalizeStatus($s);
+        return self::STATUS[$key] ?? [$s ?? 'Menunggu Konfirmasi', 'bi-dot', 'info'];
+    }
+
+    public static function stage(?string $s): int
+    {
+        $key = self::normalizeStatus($s);
+        return self::STAGE_OF[$key] ?? 0;
+    }
+
     public static function makeCode(): string
     {
         $p = 'FLR-' . now()->format('Ymd') . '-';
@@ -49,10 +84,15 @@ class OrderService
 
     public function changeStatus(Order $o, string $status, ?string $note = null): void
     {
-        DB::transaction(function () use ($o, $status, $note) {
-            $o->update(['status' => $status]);
-            $o->logs()->create(['status' => $status, 'note' => $note, 'created_by' => auth()->id()]);
-            // Hook Anggota 4: kurangi stok otomatis saat $status === 'diproses'.
+        $normalized = self::normalizeStatus($status);
+        DB::transaction(function () use ($o, $normalized, $note) {
+            $o->update(['status' => $normalized]);
+            $o->logs()->create([
+                'status'     => $normalized,
+                'note'       => $note,
+                'created_by' => Auth::id(),
+            ]);
+            // Hook Anggota 4: kurangi stok otomatis saat $normalized === 'diproses'.
         });
     }
 
@@ -72,14 +112,19 @@ class OrderService
         return 'https://wa.me/' . self::phone($number) . '?text=' . rawurlencode($text);
     }
 
-    // Pelanggan -> toko
+    public static function csLink(): string
+    {
+        $no = DB::table('settings')->where('key', 'wa_number')->value('value');
+        return 'https://wa.me/' . self::phone((string) $no)
+            . '?text=' . rawurlencode('Halo Saflorist, saya ingin bertanya.');
+    }
+
     public static function waToStore(Order $o): string
     {
         $no = DB::table('settings')->where('key', 'wa_number')->value('value');
         return self::wa((string) $no, "Halo, saya ingin menanyakan pesanan {$o->code} (" . self::meta($o->status)[0] . ").");
     }
 
-    // Admin -> pelanggan
     public static function waToCustomer(Order $o): string
     {
         $t = "Halo {$o->user->name}, pesanan {$o->code} saat ini: " . self::meta($o->status)[0]
@@ -88,5 +133,85 @@ class OrderService
             $t .= " Kami mengusulkan bunga pengganti: {$o->substitute_note}. Apakah setuju?";
         }
         return self::wa((string) $o->user->phone, $t);
+    }
+
+    // ---------- Pembayaran Midtrans ----------
+
+    /** Terapkan status Midtrans ke satu payment. Dipakai webhook DAN pengecekan manual; aman dipanggil berulang. */
+    public function applyPayment(Payment $payment, ?string $txStatus, ?string $fraud = null): void
+    {
+        DB::transaction(function () use ($payment, $txStatus, $fraud) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->first();
+            if (! $payment) {
+                return;
+            }
+
+            $paid = $txStatus === 'settlement'
+                || ($txStatus === 'capture' && ($fraud === null || $fraud === 'accept'));
+
+            if ($paid && $payment->status !== 'berhasil') {
+                $payment->update(['status' => 'berhasil', 'paid_at' => now()]);
+
+                $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
+                $order->paid_amount += $payment->amount;
+                $order->payment_status = $order->paid_amount >= $order->total ? 'lunas' : 'dp';
+
+                // status pesanan: DP 50% masuk -> dp_diterima (admin bisa langsung memproses),
+                // lunas -> lunas. Pesanan yang sudah diproses/dibatalkan tidak diubah.
+                $statusLama = $order->status;
+                if (in_array($statusLama, ['menunggu_konfirmasi', 'dikonfirmasi', 'menunggu_pembayaran', 'dp_diterima'], true)) {
+                    $order->status = $order->payment_status === 'lunas' ? 'lunas' : 'dp_diterima';
+                }
+                $order->save();
+
+                $sisa = max(0, $order->total - $order->paid_amount);
+                $note = 'Pembayaran Midtrans Rp' . number_format($payment->amount, 0, ',', '.') . ' berhasil';
+                if ($sisa > 0) {
+                    $note .= '. DP diterima, sisa Rp' . number_format($sisa, 0, ',', '.') . ' dilunasi sebelum pesanan diambil/diantar';
+                } else {
+                    $note .= '. Pesanan lunas';
+                }
+                if ($statusLama === 'dibatalkan') {
+                    $note .= ' (masuk setelah pesanan dibatalkan, DP tidak dikembalikan)';
+                }
+
+                $order->logs()->create([
+                    'status'     => $order->status,
+                    'note'       => $note,
+                    'created_by' => null,
+                ]);
+            } elseif (in_array($txStatus, ['deny', 'expire', 'cancel', 'failure'], true) && $payment->status === 'pending') {
+                $payment->update(['status' => 'gagal']);
+            }
+        });
+    }
+
+    /** Tanya langsung ke Midtrans untuk pembayaran online yang masih pending (tidak bergantung pada webhook). */
+    public function syncPending(Order $order): void
+    {
+        $pending = Payment::where('order_id', $order->id)
+            ->where('method', 'midtrans')
+            ->where('status', 'pending')
+            ->whereNotNull('midtrans_order_id')
+            ->get();
+
+        if ($pending->isEmpty()) {
+            return;
+        }
+
+        Config::$serverKey    = config('midtrans.server_key');
+        Config::$isProduction = (bool) config('midtrans.is_production');
+        Config::$isSanitized  = true;
+        Config::$is3ds        = true;
+
+        foreach ($pending as $payment) {
+            try {
+                $res = Transaction::status($payment->midtrans_order_id);
+                $this->applyPayment($payment, $res->transaction_status ?? null, $res->fraud_status ?? null);
+            } catch (Throwable $e) {
+                // Transaksi belum dibuat di Midtrans / jaringan gagal: cukup dicatat, jangan membuat halaman error.
+                Log::info('syncPending: ' . $payment->midtrans_order_id . ' - ' . $e->getMessage());
+            }
+        }
     }
 }

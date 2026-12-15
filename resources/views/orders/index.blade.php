@@ -5,24 +5,9 @@
 
 @section('content')
 @php
-    $statusLabel = [
-        'pending' => 'Menunggu',
-        'waiting_confirmation' => 'Menunggu Konfirmasi',
-        'confirmed' => 'Dikonfirmasi',
-        'processing' => 'Diproses',
-        'ready' => 'Siap',
-        'completed' => 'Selesai',
-        'cancelled' => 'Dibatalkan',
-    ];
-    $statusStyle = [
-        'pending' => 'background-color: #f1f3f5; color: #495057;',
-        'waiting_confirmation' => 'background-color: #fff3cd; color: #856404;',
-        'confirmed' => 'background-color: #d1ecf1; color: #0c5460;',
-        'processing' => 'background-color: #cfe2ff; color: #084298;',
-        'ready' => 'background-color: #d1e7dd; color: #0f5132;',
-        'completed' => 'background-color: #d1e7dd; color: #0f5132;',
-        'cancelled' => 'background-color: #f8d7da; color: #842029;',
-    ];
+    $statusLabel = collect(\App\Services\OrderService::STATUS)->map(fn ($s) => $s[0])->all();
+    $__cls = ['warn' => 'background-color: #fff3cd; color: #856404;', 'info' => 'background-color: #cfe2ff; color: #084298;', 'ok' => 'background-color: #d1e7dd; color: #0f5132;', 'done' => 'background-color: #d1e7dd; color: #0f5132;', 'bad' => 'background-color: #f8d7da; color: #842029;'];
+    $statusStyle = collect(\App\Services\OrderService::STATUS)->map(fn ($s) => $__cls[$s[2]] ?? '')->all();
     $fulfillmentLabel = [
         'ambil' => 'Ambil di toko',
         'antar' => 'Diantar',
@@ -35,7 +20,7 @@
             <h3 class="mb-1">Riwayat Pesanan</h3>
             <p class="meta mb-0">Daftar pesanan paket dan buket custom Anda</p>
         </div>
-        <a href="{{ route('packages.index') }}" class="btn btn-saf px-3 py-2">+ Pesan Lagi</a>
+        <a href="{{ route('shop.catalog') }}" class="btn btn-saf px-3 py-2">+ Pesan Lagi</a>
     </div>
 
     <div class="table-responsive">

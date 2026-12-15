@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\MaterialsExport;
 use App\Http\Controllers\Controller;
 use App\Models\Material;
 use App\Services\StockService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Maatwebsite\Excel\Facades\Excel;
 
 class MaterialController extends Controller
 {
@@ -29,7 +28,20 @@ class MaterialController extends Controller
 
     public function export()
     {
-        return Excel::download(new MaterialsExport, 'stok-bahan-' . now()->format('Y-m-d') . '.xlsx');
+        $materials = Material::orderBy('name')->get();
+        $filename  = 'stok-bahan-' . now()->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($materials) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Nama Bahan', 'Satuan', 'Stok', 'Stok Minimum', 'Status']);
+
+            foreach ($materials as $m) {
+                $status = $m->stock <= 0 ? 'Habis' : ($m->isLow() ? 'Menipis' : 'Aman');
+                fputcsv($out, [$m->name, $m->unit, $m->stock, $m->min_stock, $status]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function exportPdf()
@@ -63,7 +75,7 @@ class MaterialController extends Controller
 
         // stok awal dicatat sebagai mutasi supaya riwayat lengkap
         if (($data['initial_stock'] ?? 0) > 0) {
-            $stock->record($material->id, 'masuk', $data['initial_stock'], 'Stok awal', null, auth()->id());
+            $stock->record($material->id, 'masuk', $data['initial_stock'], 'Stok awal', null, Auth::id());
         }
 
         return redirect()->route('admin.materials.index')->with('success', 'Bahan berhasil ditambahkan.');

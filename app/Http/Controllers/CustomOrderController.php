@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomOption;
 use App\Models\Order;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CustomOrderController extends Controller
@@ -25,26 +26,27 @@ class CustomOrderController extends Controller
         $isSatin = $request->input('flower_type') === 'Bunga Lilitan Pita Satin';
 
         $data = $request->validate([
-            'flower_type'     => 'required|string|max:255',
-            'flower'          => 'nullable|string|max:255',
-            'color'           => [
+            'flower_type'           => 'required|string|max:255',
+            'flower'                => 'nullable|string|max:255',
+            'color'                 => [
                 'nullable',
                 'string',
                 'max:255',
                 Rule::requiredIf(! $isSatin),
             ],
-            'satin_color'     => [
+            'satin_color'           => [
                 'nullable',
                 'string',
                 'max:255',
                 Rule::requiredIf($isSatin),
             ],
-            'size'            => 'required|string|max:255',
-            'paper'           => 'nullable|string|max:255',
-            'ribbon'          => 'nullable|string|max:255',
-            'extras'          => 'nullable|array',
-            'greeting_card'   => 'nullable|string|max:500',
-            'reference_image' => 'nullable|image|max:2048',
+            'size'                  => 'required|string|max:255',
+            'paper'                 => 'nullable|string|max:255',
+            'ribbon'                => 'nullable|string|max:255',
+            'extras'                => 'nullable|array',
+            'greeting_card'         => 'nullable|string|max:500',
+            'reference_image'       => 'nullable|image|max:2048',
+            'estimated_extra_price' => 'nullable|integer|min:0',
         ]);
 
         if ($isSatin) {
@@ -58,12 +60,19 @@ class CustomOrderController extends Controller
             ? $request->file('reference_image')->store('references', 'public')
             : null;
 
-        $order = DB::transaction(function () use ($data, $image) {
+        $sizeLower  = strtolower(trim($data['size']));
+        $dpRequired = in_array($sizeLower, ['medium', 'large', 'sedang', 'besar'], true);
+        $subtotal   = (int) ($data['estimated_extra_price'] ?? 0);
+
+        $order = DB::transaction(function () use ($data, $image, $dpRequired, $subtotal) {
             $order = Order::create([
-                'code'            => 'SF-' . strtoupper(Str::random(8)),
-                'user_id'         => auth()->id(),
+                'code'            => OrderService::makeCode(),
+                'user_id'         => Auth::id(),
                 'order_type'      => 'custom',
+                'status'          => 'menunggu_konfirmasi',
+                'subtotal'        => $subtotal,
                 'price_confirmed' => false,
+                'dp_required'     => $dpRequired,
                 'card_message'    => $data['greeting_card'] ?? null,
             ]);
 
@@ -87,6 +96,8 @@ class CustomOrderController extends Controller
 
     public function show(Order $order)
     {
+        abort_if((int) $order->user_id !== (int) Auth::id(), 403, 'Anda tidak memiliki akses ke pesanan ini.');
+
         $order->load('customRequest');
         $items = DB::table('order_items')->where('order_id', $order->id)->get();
 
