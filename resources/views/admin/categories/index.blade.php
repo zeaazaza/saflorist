@@ -13,7 +13,7 @@
     </div>
     <button class="btn btn-secondary">Cari</button>
     @if (request('q'))
-        <a href="{{ route('admin.categories.index') }}" class="btn btn-link">Reset</a>
+        <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">Reset</a>
     @endif
 </form>
 

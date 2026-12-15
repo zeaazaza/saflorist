@@ -76,7 +76,7 @@
         <button class="btn btn-secondary">Cari</button>
 
         @if (request()->hasAny(['q', 'low']))
-            <a href="{{ route('admin.materials.index') }}" class="btn btn-link">
+            <a href="{{ route('admin.materials.index') }}" class="btn btn-secondary">
                 Reset
             </a>
         @endif

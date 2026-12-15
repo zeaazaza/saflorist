@@ -387,7 +387,7 @@
                 <div class="register-form-container">
 
                     <div class="brand-logo">
-                        <img src="{{ asset('images/logo-saflorist.png') }}" alt="Saflorist Logo">
+                        <img src="{{ asset('images/logo-saflorist-lama.png') }}" alt="Saflorist Logo">
                     </div>
 
                     <div class="welcome-text">

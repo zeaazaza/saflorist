@@ -18,7 +18,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Memproses login
+     * Memproses log
      */
     public function login(Request $request)
     {

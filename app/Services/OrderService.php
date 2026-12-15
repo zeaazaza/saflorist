@@ -2,8 +2,13 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Midtrans\Config;
+use Midtrans\Transaction;
+use Throwable;
 
 class OrderService
 {
@@ -128,5 +133,85 @@ class OrderService
             $t .= " Kami mengusulkan bunga pengganti: {$o->substitute_note}. Apakah setuju?";
         }
         return self::wa((string) $o->user->phone, $t);
+    }
+
+    // ---------- Pembayaran Midtrans ----------
+
+    /** Terapkan status Midtrans ke satu payment. Dipakai webhook DAN pengecekan manual; aman dipanggil berulang. */
+    public function applyPayment(Payment $payment, ?string $txStatus, ?string $fraud = null): void
+    {
+        DB::transaction(function () use ($payment, $txStatus, $fraud) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->first();
+            if (! $payment) {
+                return;
+            }
+
+            $paid = $txStatus === 'settlement'
+                || ($txStatus === 'capture' && ($fraud === null || $fraud === 'accept'));
+
+            if ($paid && $payment->status !== 'berhasil') {
+                $payment->update(['status' => 'berhasil', 'paid_at' => now()]);
+
+                $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
+                $order->paid_amount += $payment->amount;
+                $order->payment_status = $order->paid_amount >= $order->total ? 'lunas' : 'dp';
+
+                // status pesanan: DP 50% masuk -> dp_diterima (admin bisa langsung memproses),
+                // lunas -> lunas. Pesanan yang sudah diproses/dibatalkan tidak diubah.
+                $statusLama = $order->status;
+                if (in_array($statusLama, ['menunggu_konfirmasi', 'dikonfirmasi', 'menunggu_pembayaran', 'dp_diterima'], true)) {
+                    $order->status = $order->payment_status === 'lunas' ? 'lunas' : 'dp_diterima';
+                }
+                $order->save();
+
+                $sisa = max(0, $order->total - $order->paid_amount);
+                $note = 'Pembayaran Midtrans Rp' . number_format($payment->amount, 0, ',', '.') . ' berhasil';
+                if ($sisa > 0) {
+                    $note .= '. DP diterima, sisa Rp' . number_format($sisa, 0, ',', '.') . ' dilunasi sebelum pesanan diambil/diantar';
+                } else {
+                    $note .= '. Pesanan lunas';
+                }
+                if ($statusLama === 'dibatalkan') {
+                    $note .= ' (masuk setelah pesanan dibatalkan, DP tidak dikembalikan)';
+                }
+
+                $order->logs()->create([
+                    'status'     => $order->status,
+                    'note'       => $note,
+                    'created_by' => null,
+                ]);
+            } elseif (in_array($txStatus, ['deny', 'expire', 'cancel', 'failure'], true) && $payment->status === 'pending') {
+                $payment->update(['status' => 'gagal']);
+            }
+        });
+    }
+
+    /** Tanya langsung ke Midtrans untuk pembayaran online yang masih pending (tidak bergantung pada webhook). */
+    public function syncPending(Order $order): void
+    {
+        $pending = Payment::where('order_id', $order->id)
+            ->where('method', 'midtrans')
+            ->where('status', 'pending')
+            ->whereNotNull('midtrans_order_id')
+            ->get();
+
+        if ($pending->isEmpty()) {
+            return;
+        }
+
+        Config::$serverKey    = config('midtrans.server_key');
+        Config::$isProduction = (bool) config('midtrans.is_production');
+        Config::$isSanitized  = true;
+        Config::$is3ds        = true;
+
+        foreach ($pending as $payment) {
+            try {
+                $res = Transaction::status($payment->midtrans_order_id);
+                $this->applyPayment($payment, $res->transaction_status ?? null, $res->fraud_status ?? null);
+            } catch (Throwable $e) {
+                // Transaksi belum dibuat di Midtrans / jaringan gagal: cukup dicatat, jangan membuat halaman error.
+                Log::info('syncPending: ' . $payment->midtrans_order_id . ' - ' . $e->getMessage());
+            }
+        }
     }
 }

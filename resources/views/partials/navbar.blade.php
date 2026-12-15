@@ -1,7 +1,6 @@
 {{-- Navbar pelanggan Saflorist. Pasang di layout dengan: @include('layouts.partials.navbar') --}}
 @php
     $links = [
-        ['Paket',           route('packages.index'),  request()->routeIs('packages.*')],
         ['Katalog',         route('shop.catalog'),    request()->routeIs('shop.*')],
         ['Buat Custom',     route('custom.create'),   request()->routeIs('custom.*')],
         ['Riwayat Pesanan', route('history.index'),   request()->routeIs('history.*', 'orders.*', 'checkout.*', 'payment.*')],
@@ -133,7 +132,6 @@
                     </form>
                 </li>
             @else
-                <li><a href="{{ route('packages.index') }}" class="{{ request()->routeIs('packages.*') ? 'on' : '' }}">Paket</a></li>
                 <li><a href="{{ route('shop.catalog') }}" class="{{ request()->routeIs('shop.*') ? 'on' : '' }}">Katalog</a></li>
                 <li class="sfn-sep" aria-hidden="true"></li>
                 <li><a href="{{ route('login') }}">Masuk</a></li>

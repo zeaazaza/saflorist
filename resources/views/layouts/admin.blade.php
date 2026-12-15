@@ -93,6 +93,8 @@
             .sf-side.open { transform: none; }
             .sf-side.open + .sf-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1030; }
             .sf-top { display: flex; }
+            /* bar atas tetap menempel di layar saat halaman di-scroll */
+            .sf-top { position: sticky; top: 0; z-index: 1020; box-shadow: 0 4px 14px rgba(178, 74, 92, .12); }
         }
 
         /* layar lebar: menu kiri bisa dibuka-tutup */
@@ -209,7 +211,55 @@
             content: none;
             display: none;
         }
-    </style>
+    
+    /* ===== PAGINATION KAPSUL (tanpa tulisan "Showing"; nomor tampil di HP juga) ===== */
+    nav.justify-items-center { width: 100%; justify-content: center !important; margin-top: 1.4rem; }
+    nav.justify-items-center > .d-sm-none { display: none !important; }
+    nav.justify-items-center > .flex-sm-fill { display: flex !important; justify-content: center !important; flex: 0 1 auto !important; }
+    nav.justify-items-center .flex-sm-fill > div.small { display: none !important; }
+    nav.justify-items-center .flex-sm-fill > div:last-child {
+        background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: .4rem .55rem;
+        box-shadow: 0 8px 22px rgba(0,0,0,.10); max-width: 100%;
+    }
+    .pagination { gap: .35rem; flex-wrap: wrap; justify-content: center; margin: 0; }
+    .pagination .page-link {
+        min-width: 38px; height: 38px; padding: 0 .85rem; display: inline-flex; align-items: center; justify-content: center;
+        border: 0; border-radius: 999px !important; margin: 0 !important; background: rgba(255,255,255,.9);
+        color: #8e2a3b; font-weight: 700; font-size: .88rem; box-shadow: 0 2px 8px rgba(178,74,92,.14);
+        transition: background .2s, color .2s, transform .15s, box-shadow .2s;
+    }
+    .pagination .page-link:hover { background: #fff; color: #6b1d2b; transform: translateY(-2px); box-shadow: 0 6px 14px rgba(178,74,92,.22); }
+    .pagination .page-link:focus { box-shadow: 0 0 0 .2rem rgba(178,74,92,.25); }
+    .pagination .page-item.active .page-link { background: linear-gradient(135deg, #de8294, #b24a5c); color: #fff; box-shadow: 0 6px 14px rgba(178,74,92,.38); }
+    .pagination .page-item.disabled .page-link { opacity: .45; background: rgba(255,255,255,.6); box-shadow: none; transform: none; }
+
+    /* Jaring pengaman: kalau halaman masih memakai pagination bawaan Laravel (markup Tailwind),
+       panah SVG tidak lagi raksasa dan tampil sebagai kapsul pink yang sama */
+    nav[role="navigation"]:not(.justify-items-center) svg { width: 1rem !important; height: 1rem !important; }
+    nav[role="navigation"]:not(.justify-items-center) > div:first-child { display: none !important; }
+    nav[role="navigation"]:not(.justify-items-center) > div:last-child {
+        display: flex !important; flex-direction: column; align-items: center; gap: .6rem; width: 100%;
+    }
+    nav[role="navigation"]:not(.justify-items-center) p { margin: 0; font-size: .82rem; color: var(--sf-muted); }
+    nav[role="navigation"]:not(.justify-items-center) > div:last-child > div:last-child > span {
+        display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .35rem;
+        background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.85); border-radius: 999px; padding: .4rem .55rem;
+        box-shadow: 0 8px 22px rgba(0,0,0,.10); max-width: 100%;
+    }
+    nav[role="navigation"]:not(.justify-items-center) a,
+    nav[role="navigation"]:not(.justify-items-center) span[aria-disabled="true"] > span,
+    nav[role="navigation"]:not(.justify-items-center) span[aria-current="page"] > span {
+        min-width: 38px; height: 38px; padding: 0 .85rem; display: inline-flex; align-items: center; justify-content: center;
+        border: 0; border-radius: 999px; background: rgba(255,255,255,.9); color: #8e2a3b; font-weight: 700; font-size: .88rem;
+        text-decoration: none; box-shadow: 0 2px 8px rgba(178,74,92,.14); transition: transform .15s, box-shadow .2s;
+    }
+    nav[role="navigation"]:not(.justify-items-center) a:hover { transform: translateY(-2px); color: #6b1d2b; box-shadow: 0 6px 14px rgba(178,74,92,.22); }
+    nav[role="navigation"]:not(.justify-items-center) span[aria-current="page"] > span { background: linear-gradient(135deg, #de8294, #b24a5c); color: #fff; box-shadow: 0 6px 14px rgba(178,74,92,.38); }
+    nav[role="navigation"]:not(.justify-items-center) span[aria-disabled="true"] > span { opacity: .45; background: rgba(255,255,255,.6); box-shadow: none; }
+    nav[role="navigation"]:not(.justify-items-center) span.relative { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
+</style>
     @stack('styles')
 </head>
 <body>
@@ -241,9 +291,6 @@
             @endif
             @if (Route::has('admin.products.index'))
                 <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><i class="bi bi-shop"></i> Produk</a>
-            @endif
-            @if (Route::has('admin.packages.index'))
-                <a href="{{ route('admin.packages.index') }}" class="{{ request()->routeIs('admin.packages.*') ? 'active' : '' }}"><i class="bi bi-box2-heart"></i> Paket Contoh</a>
             @endif
             @if (Route::has('admin.custom-options.index'))
                 <a href="{{ route('admin.custom-options.index') }}" class="{{ request()->routeIs('admin.custom-options.*') ? 'active' : '' }}"><i class="bi bi-sliders"></i> Opsi Custom</a>

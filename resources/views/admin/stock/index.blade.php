@@ -1,10 +1,18 @@
-
 @extends('layouts.admin')
 @section('title', 'Mutasi Stok')
 
 @section('content')
 
 <style>
+    /* warna jenis mutasi: lembut, sama dengan warna status di halaman laporan */
+    .st-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .75rem; border-radius: 999px;
+        font-size: .76rem; font-weight: 700; line-height: 1; white-space: nowrap; border: 1px solid transparent; }
+    .st-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; }
+    .st-masuk   { background: #d9ecda; color: #2f6b3a; border-color: #b7d9ba; }   /* stok bertambah: hijau */
+    .st-keluar  { background: #e2edf6; color: #2f5d86; border-color: #c6dbec; }   /* dipakai: biru lembut */
+    .st-dibuang { background: #f9dcdc; color: #9b2c3a; border-color: #efbcbc; }   /* rusak/terbuang: merah lembut */
+    .st-dihapus { background: #ece7e6; color: #5a3a3d; border-color: #dcd3d1; }   /* bahan dihapus: netral */
+
     /* Tata letak judul dan tombol */
     .admin-page-head {
         display: flex;
@@ -137,22 +145,14 @@
                         {{ $mv->material->name ?? '-' }}
 
                         @if ($mv->material?->trashed())
-                            <span class="badge text-bg-secondary">
+                            <span class="st-badge st-dihapus">
                                 Dihapus
                             </span>
                         @endif
                     </td>
 
                     <td>
-                        @php
-                            $color = [
-                                'masuk' => 'success',
-                                'keluar' => 'primary',
-                                'dibuang' => 'danger'
-                            ][$mv->type];
-                        @endphp
-
-                        <span class="badge text-bg-{{ $color }}">
+                        <span class="st-badge st-{{ $mv->type }}">
                             {{ ucfirst($mv->type) }}
                         </span>
                     </td>

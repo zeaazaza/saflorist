@@ -21,7 +21,7 @@
     </div>
     <button class="btn btn-secondary">Filter</button>
     @if (request()->hasAny(['q', 'group']))
-        <a href="{{ route('admin.custom-options.index') }}" class="btn btn-link">Reset</a>
+        <a href="{{ route('admin.custom-options.index') }}" class="btn btn-secondary">Reset</a>
     @endif
 </form>
 

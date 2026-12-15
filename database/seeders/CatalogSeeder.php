@@ -35,7 +35,7 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Royal Red Bloom',
                         'price'      => 350000,
-                        'image_file' => 'images/katalog/royal-red-bloom.jpg',
+                        'image_file' => 'images/katalog/royal-red-bloom.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 11,
                     ],
@@ -56,14 +56,14 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Floral Confetti',
                         'price'      => 300000,
-                        'image_file' => 'images/katalog/floral-confetti.jpg',
+                        'image_file' => 'images/katalog/floral-confetti.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 9,
                     ],
                     [
                         'name'       => 'Sun Flower Bouquet',
                         'price'      => 125000,
-                        'image_file' => 'images/katalog/sun-flower-bouquet.jpg',
+                        'image_file' => 'images/katalog/sun-flower-bouquet.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 27,
                     ],
@@ -77,7 +77,7 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Bloom Box',
                         'price'      => 125000,
-                        'image_file' => 'images/katalog/bloom-box.jpg',
+                        'image_file' => 'images/katalog/bloom-box.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 16,
                     ],
@@ -91,7 +91,7 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Teddy Bloom Bag',
                         'price'      => 350000,
-                        'image_file' => 'images/katalog/teddy-bloom-bag.jpg',
+                        'image_file' => 'images/katalog/teddy-bloom-bag.jpeg',
                         'is_ready'   => false,
                         'sold_count' => 6,
                     ],
@@ -105,21 +105,21 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => "Bear Fleur d'Amour",
                         'price'      => 500000,
-                        'image_file' => 'images/katalog/bear-fleur-damour.jpg',
+                        'image_file' => 'images/katalog/bear-fleur-damour.jpeg',
                         'is_ready'   => false,
                         'sold_count' => 5,
                     ],
                     [
                         'name'       => 'Teddy Bloom',
                         'price'      => 155000,
-                        'image_file' => 'images/katalog/teddy-bloom.jpg',
+                        'image_file' => 'images/katalog/teddy-bloom.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 18,
                     ],
                     [
                         'name'       => 'Misty Bloom',
                         'price'      => 95000,
-                        'image_file' => 'images/katalog/misty-bloom.jpg',
+                        'image_file' => 'images/katalog/misty-bloom.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 24,
                     ],
@@ -133,7 +133,7 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Simple Graduation',
                         'price'      => 70000,
-                        'image_file' => 'images/katalog/simple-graduation.jpg',
+                        'image_file' => 'images/katalog/simple-graduation.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 35,
                     ],
@@ -168,7 +168,7 @@ class CatalogSeeder extends Seeder
                     [
                         'name'       => 'Crimson Treasure',
                         'price'      => 310000,
-                        'image_file' => 'images/katalog/crimson-treasure.jpg',
+                        'image_file' => 'images/katalog/crimson-treasure.jpeg',
                         'is_ready'   => true,
                         'sold_count' => 7,
                     ],

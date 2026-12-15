@@ -1,6 +1,24 @@
 @extends('layouts.admin')
 @section('title', 'Laporan Penjualan')
 
+@push('styles')
+<style>
+    /* warna status: lembut, searah palet pink-sage-emas; arti warna sama dengan status pesanan */
+    .st-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .75rem; border-radius: 999px;
+        font-size: .76rem; font-weight: 700; line-height: 1; white-space: nowrap; border: 1px solid transparent; }
+    .st-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .85; }
+    .st-menunggu_konfirmasi { background: #fcf3d4; color: #7a5f1c; border-color: #f2e0a0; }   /* menunggu: emas */
+    .st-dikonfirmasi        { background: #e2edf6; color: #2f5d86; border-color: #c6dbec; }   /* dikonfirmasi: biru lembut */
+    .st-menunggu_pembayaran { background: #fde9d6; color: #94521a; border-color: #f4cfa9; }   /* tunggu bayar: peach */
+    .st-dp_diterima         { background: #eef3cf; color: #5b6b30; border-color: #d9e3a3; }   /* DP masuk: hijau muda */
+    .st-lunas               { background: #d9ecda; color: #2f6b3a; border-color: #b7d9ba; }   /* lunas: hijau */
+    .st-diproses            { background: #ebe3f4; color: #5e4688; border-color: #d4c6e6; }   /* dikerjakan: ungu lembut */
+    .st-siap                { background: #d8eef2; color: #1f6574; border-color: #b4dbe3; }   /* siap: tosca */
+    .st-selesai             { background: #ece7e6; color: #5a3a3d; border-color: #dcd3d1; }   /* selesai: netral */
+    .st-dibatalkan          { background: #f9dcdc; color: #9b2c3a; border-color: #efbcbc; }   /* batal: merah lembut */
+</style>
+@endpush
+
 @section('content')
 @php use App\Services\OrderService; @endphp
 
@@ -72,13 +90,14 @@
             @forelse ($orders as $ord)
                 @php
                     [$stText] = OrderService::meta($ord->status);
+                    $stKey = OrderService::normalizeStatus($ord->status);
                     $sisa = max(0, (int) $ord->total - (int) $ord->paid_amount);
                 @endphp
                 <tr>
                     <td class="fw-bold">{{ $ord->code }}</td>
                     <td>{{ $ord->created_at?->format('d M Y') }}</td>
                     <td>{{ $ord->user->name ?? '-' }}</td>
-                    <td><span class="badge text-bg-secondary">{{ $stText }}</span></td>
+                    <td><span class="st-badge st-{{ $stKey }}">{{ $stText }}</span></td>
                     <td class="text-end">Rp {{ number_format($ord->total, 0, ',', '.') }}</td>
                     <td class="text-end">Rp {{ number_format($ord->paid_amount, 0, ',', '.') }}</td>
                     <td class="text-end">Rp {{ number_format($sisa, 0, ',', '.') }}</td>

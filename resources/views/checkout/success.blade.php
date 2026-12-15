@@ -32,7 +32,7 @@
 
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('orders.show', $order) }}" class="btn btn-saf">Lihat Detail Pesanan</a>
-                <a href="{{ route('packages.index') }}" class="btn btn-outline-saf">Kembali ke Katalog</a>
+                <a href="{{ route('shop.catalog') }}" class="btn btn-outline-saf">Kembali ke Katalog</a>
             </div>
 
         </div>

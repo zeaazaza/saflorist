@@ -14,7 +14,6 @@ use App\Http\Controllers\CustomOrderController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PackageController;
 use App\Http\Controllers\ShopController;
 
 #anggota 3
@@ -62,7 +61,6 @@ Route::middleware('guest')->group(function () {
 #anggota 2: logout, request custom, checkout, riwayat, profil (wajib login)
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
-    Route::post('/paket/{package}/beli', [PackageController::class, 'buy'])->name('packages.buy');
 
     Route::get('/custom', [CustomOrderController::class, 'create'])->name('custom.create');
     Route::post('/custom', [CustomOrderController::class, 'store'])->name('custom.store');
@@ -79,10 +77,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
-
-#anggota 2: paket contoh (publik)
-Route::get('/paket', [PackageController::class, 'index'])->name('packages.index');
-Route::get('/paket/{package}', [PackageController::class, 'show'])->name('packages.show');
 
 #anggota 4 & CRUD Admin (wajib admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -112,10 +106,31 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('stock/export-pdf', [StockMovementController::class, 'exportPdf'])->name('stock.export-pdf');
 });
 
+Route::get('/gambar-referensi/{filename}', function (string $filename) {
+    $safeName = basename($filename);
+    $filePath = storage_path('app/public/references/' . $safeName);
+
+    abort_unless(is_file($filePath), 404);
+
+    return response()->file($filePath);
+})->where('filename', '[^/]+')->name('reference.image');
+
+Route::get('/storage/{path}', function (string $path) {
+    $base = realpath(storage_path('app/public'));
+    $file = realpath($base.'/'.$path);
+
+    abort_unless($file && str_starts_with($file, $base.DIRECTORY_SEPARATOR) && is_file($file), 404);
+
+    return response()->file($file);
+})->where('path', '.*');
+
 #anggota 3: kode pesanan, tracking, admin pesanan
 require __DIR__.'/orders.php';
 
 #anggota 5: pembayaran
 Route::middleware('auth')->get('/bayar/{order}', [TesBayarController::class, 'show'])->name('payment.show');
+Route::middleware('auth')->post('/bayar/{order}/token', [TesBayarController::class, 'token'])->name('payment.token');
+Route::middleware('auth')->post('/bayar/{order}/sync', [TesBayarController::class, 'sync'])->name('payment.sync');
+Route::middleware('auth')->post('/orders/{order}/batal', \App\Http\Controllers\OrderCancelController::class)->name('orders.cancel');
 Route::post('/midtrans/notification', [MidtransController::class, 'notification'])
     ->withoutMiddleware([VerifyCsrfToken::class]);

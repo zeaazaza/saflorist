@@ -21,7 +21,7 @@
     </div>
     <button class="btn btn-secondary">Filter</button>
     @if (request()->hasAny(['q', 'category_id']))
-        <a href="{{ route('admin.products.index') }}" class="btn btn-link">Reset</a>
+        <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">Reset</a>
     @endif
 </form>
 
@@ -40,10 +40,15 @@
             </thead>
             <tbody>
             @forelse ($products as $p)
+                @php
+                    // URL foto: accessor image_url (jika ada), kalau tidak pakai file di storage publik
+                    $foto = $p->image_url ?? ($p->image ? asset('storage/' . $p->image) : null);
+                @endphp
                 <tr>
                     <td class="text-center">
-                        @if ($p->image)
-                            <img src="{{ asset('storage/' . $p->image) }}" alt="{{ $p->name }}" style="width:48px;height:48px;object-fit:cover;border-radius:10px;">
+                        @if ($foto)
+                            <img src="{{ $foto }}" alt="{{ $p->name }}"
+                                 style="width:56px;height:56px;object-fit:cover;border-radius:10px">
                         @else
                             <span class="text-muted">-</span>
                         @endif
@@ -77,5 +82,18 @@
         </table>
     </div>
 </div>
-<div class="mt-3">{{ $products->links() }}</div>
+{{-- Pagination Bootstrap 5 dipanggil langsung (tidak bergantung pada AppServiceProvider / cache config) --}}
+<style>
+    .pg-wrap svg{width:1rem;height:1rem}
+    .pg-wrap p.small{display:none}
+    /* tampilkan nomor halaman juga di layar kecil, sembunyikan versi Previous/Next saja */
+    .pg-wrap nav > div:first-child{display:none !important}
+    .pg-wrap nav > div:last-child{display:flex !important; justify-content:center; width:100%}
+    .pg-wrap .pagination{gap:.35rem; flex-wrap:wrap; justify-content:center; margin:0}
+    .pg-wrap .page-link{border-radius:999px !important; border:1px solid rgba(178,74,92,.25); color:#8e2a3b; background:rgba(255,255,255,.9); min-width:2.2rem; text-align:center; padding:.35rem .75rem}
+    .pg-wrap .page-link:hover{background:#fbe3e8; color:#8e2a3b}
+    .pg-wrap .page-item.active .page-link{background:linear-gradient(135deg,#b24a5c,#8e2a3b); border-color:transparent; color:#fff}
+    .pg-wrap .page-item.disabled .page-link{opacity:.45}
+</style>
+<div class="mt-3 pg-wrap">{{ $products->links('pagination::bootstrap-5') }}</div>
 @endsection
